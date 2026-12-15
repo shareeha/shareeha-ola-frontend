@@ -1,0 +1,14 @@
+﻿import { NextRequest, NextResponse } from "next/server";
+import { forwardCookies, getBackend } from "../../_lib";
+
+export async function GET(req: NextRequest) {
+  const res = await fetch(
+    `${getBackend()}/api/admin/orders/count`,
+    forwardCookies(req, { cache: "no-store" })
+  );
+  const data = await res.json();
+  return NextResponse.json(data, {
+    status: res.status,
+    headers: { "Cache-Control": "no-store" },
+  });
+}
