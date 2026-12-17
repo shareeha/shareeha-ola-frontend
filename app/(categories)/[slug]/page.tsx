@@ -1,3 +1,4 @@
+import StoreUpdates from "../../components/StoreUpdates";
 import type { Metadata } from "next";
 import { slugConfigs } from "../../lib/categoryConfig";
 import { sortProducts } from "../../lib/sortProducts";
@@ -46,7 +47,7 @@ function filterProducts(products: Product[], slug: string): Product[] {
   });
 }
 
-async function getCategoryProducts(slug: string): Promise<Product[]> {
+async function getCategoryProducts(slug: string): Promise<Product[] | undefined> {
   try {
     const config = slugConfigs[slug];
     const brand = config?.filters?.brand ?? "";
@@ -57,11 +58,11 @@ async function getCategoryProducts(slug: string): Promise<Product[]> {
       next: { revalidate: 86400, tags: ["category-products", `category-${slug}`] },
       signal: AbortSignal.timeout(4000),
     });
-    if (!res.ok) return [];
+    if (!res.ok) return undefined;
     const data: Product[] = await res.json();
     return sortProducts(filterProducts(data, slug));
   } catch {
-    return [];
+    return undefined;
   }
 }
 
@@ -158,8 +159,8 @@ export default async function CategorySlugPage({
     "@type": "ItemList",
     name: label,
     description: `عروض ${label} من متجر ${SITE_NAME}`,
-    numberOfItems: initialProducts.length,
-    itemListElement: initialProducts.slice(0, 20).map((p, idx) => ({
+    numberOfItems: initialProducts?.length ?? 0,
+    itemListElement: (initialProducts ?? []).slice(0, 20).map((p, idx) => ({
       "@type": "ListItem",
       position: idx + 1,
       name: p.name,
@@ -169,6 +170,7 @@ export default async function CategorySlugPage({
 
   return (
     <>
+      <StoreUpdates />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}

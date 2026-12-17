@@ -1,6 +1,8 @@
 ﻿"use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { useCatalogList } from "../lib/useCatalogList";
+import { sortProducts } from "../lib/sortProducts";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { IoGridOutline, IoSparkles } from "react-icons/io5";
@@ -49,12 +51,14 @@ const OPERATORS = [
 ];
 
 interface SimCardsClientProps {
-  initialProducts: Product[];
+  initialProducts?: Product[];
 }
 
 export default function SimCardsClient({ initialProducts }: SimCardsClientProps) {
   const [page, setPage] = useState(1);
-  const { filters, filtered } = useProductFilters(initialProducts);
+  const { data, loading } = useCatalogList("category=sim-cards&cardOnly=true", initialProducts);
+  const rawProducts = useMemo(() => sortProducts(data), [data]);
+  const { filters, filtered } = useProductFilters(rawProducts);
 
   const [prevFilters, setPrevFilters] = useState(filters);
   if (prevFilters !== filters) { setPrevFilters(filters); if (page !== 1) setPage(1); }
@@ -194,7 +198,7 @@ export default function SimCardsClient({ initialProducts }: SimCardsClientProps)
 
           <ProductsGrid
             products={filtered}
-            loading={false}
+            loading={loading}
             page={page}
             onPageChange={setPage}
             emoji="📶"

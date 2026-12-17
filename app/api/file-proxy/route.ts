@@ -38,13 +38,15 @@ export async function GET(req: NextRequest) {
     .replace(/\/fl_attachment:[^/]+\//, "/");
 
   try {
-    const res = await fetch(fetchUrl);
-    if (!res.ok) return new NextResponse("failed to fetch upstream", { status: res.status });
+    const res = await fetch(fetchUrl, { cache: "no-store", signal: req.signal });
+    if (!res.ok) {
+      await res.body?.cancel().catch(() => {});
+      return new NextResponse("failed to fetch upstream", { status: res.status });
+    }
 
-    const body = await res.arrayBuffer();
     const contentType = res.headers.get("content-type") || "application/pdf";
 
-    return new NextResponse(body, {
+    return new NextResponse(res.body, {
       headers: {
         "Content-Type": contentType,
         "Content-Disposition": "inline",

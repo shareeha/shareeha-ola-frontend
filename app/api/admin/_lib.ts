@@ -9,37 +9,22 @@ export function getBackend(): string {
 
 export function revalidateCompany(): void {
   revalidateTag("company");
-  revalidatePath("/", "layout");
   revalidatePath("/about", "page");
 }
 
-const PRODUCT_TAGS = [
-  "products",
-  "featured",
-  "home_sections",
-  "category-products",
-  "routers",
-  "sim-cards",
-  "brands-settings",
-  "categories",
-] as const;
-
-export function revalidateProducts(productId?: string): void {
-  for (const tag of PRODUCT_TAGS) {
+export function revalidateProducts(productId?: string | string[], membershipChanged = true): void {
+  const input = Array.isArray(productId) ? productId : productId ? [productId] : [];
+  const ids = new Set(input.filter(id => typeof id === "string" && /^[a-f0-9]{24}$/i.test(id)));
+  for (const tag of ["products", "featured", "home_sections", "category-products", "routers", "sim-cards"]) {
     revalidateTag(tag);
   }
-  if (productId) {
-    revalidateTag(`product_${productId}`);
-    revalidatePath(`/product/${productId}`, "page");
-  } else {
-    revalidatePath("/product/[id]", "page");
+  if (!ids.size) revalidateTag("product-details");
+  if (membershipChanged || !ids.size) revalidateTag("related-selection");
+  for (const id of ids) {
+    revalidateTag("product_" + id.toLowerCase());
+    revalidatePath("/product/" + id);
   }
-  revalidatePath("/", "page");
-  revalidatePath("/all-products", "page");
-  revalidatePath("/sim-cards", "page");
-  revalidatePath("/routers", "page");
-  revalidatePath("/[slug]", "page");
-  revalidatePath("/sitemap.xml");
+  if (membershipChanged) revalidatePath("/sitemap.xml");
 }
 
 export function forwardCookies(req: NextRequest, init: RequestInit): RequestInit {

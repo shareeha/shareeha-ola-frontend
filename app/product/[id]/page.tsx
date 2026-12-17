@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { cache } from "react";
 import { notFound } from "next/navigation";
-import ProductPageClient from "./ProductPageClient";
+import StoreUpdates from "../../components/StoreUpdates";
+import LiveProduct from "./LiveProduct";
 import { getCompany } from "../../lib/getCompany";
 import type { Product } from "../../components/products/types";
 
@@ -15,78 +16,59 @@ const SITE_URL =
 export const revalidate = 86400;
 export const dynamicParams = true;
 
-export async function generateStaticParams() {
-  try {
-    const res = await fetch(`${BACKEND}/api/products?limit=500&fields=_id`, {
-      next: { revalidate: 86400, tags: ["products"] },
-      signal: AbortSignal.timeout(10000),
-    });
-    if (!res.ok) return [];
-    const products: { _id: string }[] = await res.json();
-    if (!Array.isArray(products)) return [];
-    return products.map((p) => ({ id: p._id }));
-  } catch {
-    return [];
-  }
+// Build a detail page only when a visitor requests it.
+export function generateStaticParams() {
+  return [];
 }
 
 const getProduct = cache(async (id: string) => {
-  try {
-    const r = await fetch(`${BACKEND}/api/products/${id}`, {
-      next: { revalidate: 86400, tags: ["products", `product_${id}`] },
-      signal: AbortSignal.timeout(10000),
-    });
-    return r.ok ? await r.json() : null;
-  } catch {
-    return null;
-  }
+  if (!/^[a-f0-9]{24}$/i.test(id)) return null;
+  const backend = BACKEND.replace(/\/$/, "");
+  if (!backend) throw new Error("Store service unavailable");
+  const response = await fetch(`${backend}/api/products/${id}`, {
+    next: { revalidate: 3600, tags: ["product-details", `product_${id.toLowerCase()}`] },
+    signal: AbortSignal.timeout(12000),
+  });
+  if (response.status === 404) return null;
+  if (!response.ok) throw new Error("Product temporarily unavailable");
+  const item = await response.json();
+  if (String(item?._id).toLowerCase() !== id.toLowerCase()) throw new Error("Invalid product response");
+  return item;
 });
 
-async function getRelatedProducts(
-  category?: string,
-  brand?: string,
-  currentId?: string
-): Promise<Product[]> {
-  try {
-    const params = new URLSearchParams({ limit: "6" });
-    if (category) params.set("category", category);
-    else if (brand) params.set("brand", brand);
-
-    const res = await fetch(`${BACKEND}/api/products?${params.toString()}`, {
-      next: { revalidate: 86400, tags: ["products"] },
+// Separate selection from prices. Tag a batch with every item it contains.
+async function getRelatedProducts(category?: string, brand?: string, currentId?: string): Promise<Product[]> {
+  const backend = BACKEND.replace(/\/$/, "");
+  if (!backend) return [];
+  const group = new URLSearchParams({ limit: "6", fields: "_id" });
+  if (category) group.set("category", category);
+  else if (brand) group.set("brand", brand);
+  const select = async (params: URLSearchParams) => {
+    const response = await fetch(`${backend}/api/products?${params}`, {
+      next: { revalidate: 3600, tags: ["related-selection"] },
       signal: AbortSignal.timeout(10000),
     });
-
-    if (res.ok) {
-      const data = await res.json();
-      const list: Product[] = Array.isArray(data)
-        ? data
-        : Array.isArray(data?.products)
-        ? data.products
-        : [];
-      const filtered = list.filter((p) => String(p._id) !== String(currentId));
-      if (filtered.length >= 2) return filtered.slice(0, 4);
-    }
-  } catch {}
-
-  // Fallback: fetch general products
+    if (!response.ok) return [];
+    const data = await response.json();
+    const rows: { _id: string }[] = Array.isArray(data) ? data : data?.products ?? [];
+    return rows.map(row => row._id).filter(id => /^[a-f0-9]{24}$/i.test(id));
+  };
   try {
-    const fallbackRes = await fetch(`${BACKEND}/api/products?limit=6`, {
-      next: { revalidate: 86400, tags: ["products"] },
+    let ids = await select(group);
+    if ((category || brand) && ids.filter(id => id !== currentId).length < 2) {
+      ids = await select(new URLSearchParams({ limit: "6", fields: "_id" }));
+    }
+    if (!ids.length) return [];
+    const response = await fetch(`${backend}/api/products/by-ids?cardOnly=true&ids=${encodeURIComponent(ids.join(","))}`, {
+      next: { revalidate: 3600, tags: ["product-details", ...ids.map(id => "product_" + id.toLowerCase())] },
       signal: AbortSignal.timeout(10000),
     });
-    if (fallbackRes.ok) {
-      const fbData = await fallbackRes.json();
-      const list: Product[] = Array.isArray(fbData)
-        ? fbData
-        : Array.isArray(fbData?.products)
-        ? fbData.products
-        : [];
-      return list.filter((p) => String(p._id) !== String(currentId)).slice(0, 4);
-    }
-  } catch {}
-
-  return [];
+    if (!response.ok) return [];
+    const rows: Product[] = await response.json();
+    return rows.filter(row => row._id !== currentId).slice(0, 4);
+  } catch {
+    return [];
+  }
 }
 
 export async function generateMetadata({
@@ -333,7 +315,8 @@ export default async function ProductPage({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
         />
       )}
-      <ProductPageClient
+      <StoreUpdates />
+      <LiveProduct
         id={id}
         initialProduct={product}
         company={company}

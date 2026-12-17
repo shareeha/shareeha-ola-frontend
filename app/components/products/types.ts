@@ -1,4 +1,5 @@
 ﻿export interface Product {
+  updatedAt?: string;
   _id: string;
   name: string;
   brief?: string;

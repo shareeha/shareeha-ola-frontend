@@ -1,4 +1,5 @@
-﻿import RoutersClient from "./RoutersClient";
+﻿import StoreUpdates from "../components/StoreUpdates";
+import RoutersClient from "./RoutersClient";
 import type { Product } from "../components/products/types";
 import { sortProducts } from "../lib/sortProducts";
 import type { Metadata } from "next";
@@ -32,7 +33,7 @@ const BACKEND =
   process.env.NEXT_PUBLIC_API_URL ||
   "https://aware-truth-production-efe58e05.up.railway.app";
 
-async function getRouters(): Promise<Product[]> {
+async function getRouters(): Promise<Product[] | undefined> {
   try {
     const res = await fetch(
       `${BACKEND}/api/products?category=routers&cardOnly=true`,
@@ -41,21 +42,22 @@ async function getRouters(): Promise<Product[]> {
         signal: AbortSignal.timeout(3000),
       }
     );
-    if (!res.ok) return [];
+    if (!res.ok) return undefined;
     const data = await res.json();
     const raw = Array.isArray(data)
       ? data
       : Array.isArray(data?.products)
       ? data.products
-      : [];
-    return sortProducts(raw);
+      : undefined;
+    return raw ? sortProducts(raw) : undefined;
   } catch {
-    return [];
+    return undefined;
   }
 }
 
 export default async function RoutersPage() {
-  const products = await getRouters();
+  const initialProducts = await getRouters();
+  const products = initialProducts ?? [];
 
   const breadcrumbJsonLd = {
     "@context": "https://schema.org",
@@ -92,6 +94,7 @@ export default async function RoutersPage() {
 
   return (
     <>
+      <StoreUpdates />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
@@ -100,7 +103,7 @@ export default async function RoutersPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListJsonLd) }}
       />
-      <RoutersClient initialProducts={products} />
+      <RoutersClient initialProducts={initialProducts} />
     </>
   );
 }

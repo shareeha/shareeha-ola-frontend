@@ -1,4 +1,5 @@
 ﻿"use client";
+import { CATALOG_UPDATED_KEY, notifyCatalogUpdated } from "../../lib/catalogUpdates";
 import { Suspense, useEffect, useRef, useState, useMemo, useCallback } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import toast from "react-hot-toast";
@@ -128,7 +129,7 @@ function ProductsContent() {
       const res = await fetch("/api/admin/products", { credentials: "include", signal: controller.signal });
       if (!res.ok) throw new Error("فشل تحميل قائمة المنتجات");
       const data = await res.json();
-      setProducts(Array.isArray(data) ? data : []);
+      if (!controller.signal.aborted) setProducts(Array.isArray(data) ? data : []);
     } catch (err: unknown) {
       if (err instanceof Error && err.name === "AbortError") return;
       const msg = err instanceof Error ? err.message : "خطأ أثناء الاتصال بالخادم";
@@ -140,9 +141,30 @@ function ProductsContent() {
   }, []);
 
   useEffect(() => {
-    fetchProducts();
+    let dirty = true;
+    let timer: number | undefined;
+    const reload = () => {
+      if (!dirty || document.hidden) return;
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        if (document.hidden) return;
+        dirty = false;
+        void fetchProducts();
+      }, 80);
+    };
+    const changed = (event: StorageEvent) => {
+      if (event.key !== CATALOG_UPDATED_KEY) return;
+      dirty = true;
+      reload();
+    };
+    reload();
+    window.addEventListener("storage", changed);
+    document.addEventListener("visibilitychange", reload);
     return () => {
-      if (abortRef.current) abortRef.current.abort();
+      window.clearTimeout(timer);
+      abortRef.current?.abort();
+      window.removeEventListener("storage", changed);
+      document.removeEventListener("visibilitychange", reload);
     };
   }, [fetchProducts]);
 
@@ -194,6 +216,7 @@ function ProductsContent() {
         return;
       }
 
+      notifyCatalogUpdated(product._id);
       toast.success(
         newStock ? `أصبح "${product.name}" متوفراً ✅` : `تم تعيين "${product.name}" كغير متوفر`
       );
@@ -240,6 +263,7 @@ function ProductsContent() {
         )
       );
       setQuickPriceEdit(null);
+      notifyCatalogUpdated(product._id);
       toast.success(`تم تحديث سعر "${product.name}" بنجاح 💰`);
     } catch {
       toast.error("فشل تحديث السعر، حاول مجدداً");
@@ -280,6 +304,7 @@ function ProductsContent() {
         return next;
       });
       setConfirmDelete(null);
+      notifyCatalogUpdated();
       toast.success(`تم حذف "${name}" بنجاح ✅`);
 
       // Adjust page if current page became empty
@@ -319,6 +344,7 @@ function ProductsContent() {
 
       if (!res.ok) throw new Error();
 
+      notifyCatalogUpdated();
       toast.success(
         inStock
           ? `تم تعيين ${ids.length} صنف كمتوفر بنجاح ✅`
@@ -353,6 +379,7 @@ function ProductsContent() {
       setProducts((prev) => prev.filter((p) => !selectedIds.has(p._id)));
       setSelectedIds(new Set());
       setConfirmBulkDelete(false);
+      notifyCatalogUpdated();
       toast.success(`تم حذف ${count} صنف بنجاح ✅`);
     } catch {
       toast.error("فشل الحذف الجماعي للأصناف");

@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useMemo, useState } from "react";
+import { useCatalogList } from "../../lib/useCatalogList";
 import { notFound } from "next/navigation";
 import { motion } from "framer-motion";
 import { IoOptions, IoGridOutline } from "react-icons/io5";
@@ -37,28 +38,19 @@ function filterProducts(products: Product[], slug: string): Product[] {
   });
 }
 
-export default function CategoryPageClient({ slug, initialProducts = [] }: { slug: string; initialProducts?: Product[] }) {
+export default function CategoryPageClient({ slug, initialProducts }: { slug: string; initialProducts?: Product[] }) {
   const config = slugConfigs[slug];
   if (!config) notFound();
 
-  const [rawProducts, setRawProducts] = useState<Product[]>(initialProducts);
-  const [loading, setLoading] = useState(initialProducts.length === 0);
+  const brand = config.filters.brand ?? "";
+  const { data, loading } = useCatalogList(brand ? "brand=" + encodeURIComponent(brand) + "&cardOnly=true" : "cardOnly=true", initialProducts);
+  const rawProducts = useMemo(() => sortProducts(filterProducts(data, slug)), [data, slug]);
   const [page, setPage] = useState(1);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   const { filters, filtered, storageOptions, maxProductPrice, activeCount, toggle, toggleStorage, reset } =
     useProductFilters(rawProducts);
 
-  useEffect(() => {
-    if (initialProducts.length > 0 && rawProducts === initialProducts) return;
-    const brand = config?.filters.brand ?? "";
-    const query = brand ? `?brand=${encodeURIComponent(brand)}&cardOnly=true` : "?cardOnly=true";
-    fetch(`/api/products${query}`)
-      .then((r) => r.json())
-      .then((data: Product[]) => setRawProducts(sortProducts(filterProducts(data, slug))))
-      .catch(() => {})
-      .finally(() => setLoading(false));
-  }, [slug, config?.filters.brand, initialProducts]);
 
   const [prevFilters, setPrevFilters] = useState(filters);
   if (prevFilters !== filters) {

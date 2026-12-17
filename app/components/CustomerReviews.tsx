@@ -136,9 +136,9 @@ export default function CustomerReviews({ initialReviews }: { initialReviews?: R
   const [isHovered, setIsHovered] = useState(false);
   const [touchStart, setTouchStart] = useState<number | null>(null);
 
-  // Sync / fetch reviews if initial was empty
+  // Keep the existing display fallback for an empty list, retry failed reads only.
   useEffect(() => {
-    if (initialReviews && initialReviews.length > 0) return;
+    if (initialReviews !== undefined) return;
     fetch("/api/reviews")
       .then((r) => r.json())
       .then((data) => {

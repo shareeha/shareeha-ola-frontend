@@ -18,21 +18,21 @@ const SITE_URL =
 
 export const revalidate = 86400;
 
-async function getReviews(): Promise<Review[]> {
+async function getReviews(): Promise<Review[] | undefined> {
   try {
     const res = await fetch(`${BACKEND}/api/admin/reviews`, {
       next: { revalidate: 86400, tags: ["reviews"] },
       signal: AbortSignal.timeout(10000),
     });
-    if (!res.ok) return [];
+    if (!res.ok) return undefined;
     const data = await res.json();
     return Array.isArray(data)
       ? data
       : Array.isArray(data?.reviews)
       ? data.reviews
-      : [];
+      : undefined;
   } catch {
-    return [];
+    return undefined;
   }
 }
 

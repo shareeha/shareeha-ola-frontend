@@ -1,4 +1,5 @@
 ﻿"use client";
+import { notifyCompanyUpdated } from "../../lib/companyUpdates";
 
 import React, { useEffect, useState, useRef } from "react";
 import Image from "next/image";
@@ -99,6 +100,7 @@ export default function AdminFilesPage() {
         throw new Error(result.error || "فشل رفع الصورة");
       }
       setData((prev) => ({ ...prev, [key]: result.url }));
+      notifyCompanyUpdated();
       toast.success("تم رفع الصورة وتحديثها بنجاح!");
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "فشل رفع الصورة";
@@ -134,6 +136,7 @@ export default function AdminFilesPage() {
         throw new Error(result.error || "فشل رفع ملف PDF");
       }
       setData((prev) => ({ ...prev, vatPdf: result.url }));
+      notifyCompanyUpdated();
       toast.success("تم رفع ملف الـ PDF بنجاح!");
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "فشل رفع ملف الـ PDF";
@@ -146,20 +149,25 @@ export default function AdminFilesPage() {
   // Reset to default handler
   const handleResetField = async (key: keyof DocumentSettings) => {
     const defaultVal = defaultDocumentSettings[key];
-    setData((prev) => ({ ...prev, [key]: defaultVal }));
-
-    // If media, also notify backend to clean Cloudinary if needed
-    if (["crImage", "bcImage", "vatImage", "vatPdf"].includes(key)) {
-      try {
-        await fetch(`/api/admin/company/footer-media/${key}`, {
-          method: "DELETE",
-          credentials: "include",
-        });
-      } catch (err) {
-        console.error("Clean media error:", err);
-      }
+    const media = ["crImage", "bcImage", "vatImage", "vatPdf"].includes(key);
+    try {
+      const response = media
+        ? await fetch(`/api/admin/company/footer-media/${key}`, {
+            method: "DELETE", credentials: "include",
+          })
+        : await fetch("/api/admin/company", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+            body: JSON.stringify({ [key]: defaultVal }),
+          });
+      if (!response.ok) throw new Error("فشل حفظ القيمة الافتراضية");
+      setData((prev) => ({ ...prev, [key]: defaultVal }));
+      notifyCompanyUpdated();
+      toast.success("تمت استعادة القيمة الافتراضية وحفظها بنجاح");
+    } catch {
+      toast.error("تعذر حفظ القيمة الافتراضية، حاول مرة أخرى");
     }
-    toast.success("تمت استعادة القيمة الافتراضية بنجاح");
   };
 
   // Save all text fields and links
@@ -176,6 +184,7 @@ export default function AdminFilesPage() {
         const errJson = await res.json().catch(() => ({}));
         throw new Error(errJson.error || "حدث خطأ أثناء الحفظ");
       }
+      notifyCompanyUpdated();
       toast.success("تم حفظ جميع البيانات والملفات بنجاح!");
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "فشل حفظ البيانات";

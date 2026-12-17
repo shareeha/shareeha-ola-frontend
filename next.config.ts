@@ -9,7 +9,10 @@ const nextConfig: NextConfig = {
   compress: true,
   poweredByHeader: false,
   outputFileTracingRoot: path.join(__dirname),
+  // Keep the disk cache and leave room for concurrent work on small instances.
+  cacheMaxMemorySize: 12 * 1024 * 1024,
   experimental: {
+    imgOptConcurrency: 1,
     serverActions: {
       bodySizeLimit: "10mb",
     },

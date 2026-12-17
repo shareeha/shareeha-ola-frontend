@@ -31,25 +31,24 @@ function parseDurationDays(name?: string): number {
 }
 
 export function sortProducts(products: Product[], byDuration = false): Product[] {
-  return [...products].sort((a, b) => {
-    // ترتيب حسب مدة الباقة أولاً (للشرائح)
-    if (byDuration) {
-      const durationDiff = parseDurationDays(b.name) - parseDurationDays(a.name);
-      if (durationDiff !== 0) return durationDiff;
-    }
-
-    // ترتيب يدوي (sortOrder)
+  // Compute the expensive keys once per card, keeping the input array intact.
+  const rows = products.map(product => ({
+    product,
+    duration: byDuration ? parseDurationDays(product.name) : 0,
+    brand: brandPriority(product.brand),
+  }));
+  rows.sort((left, right) => {
+    const durationDiff = right.duration - left.duration;
+    if (durationDiff !== 0) return durationDiff;
+    const a = left.product;
+    const b = right.product;
     const aOrder = a.sortOrder ?? 0;
     const bOrder = b.sortOrder ?? 0;
     if (aOrder !== bOrder) return aOrder - bOrder;
-
-    // ترتيب حسب البراند
-    const brandDiff = brandPriority(a.brand) - brandPriority(b.brand);
-    if (brandDiff !== 0) return brandDiff;
-
-    // ترتيب حسب السعر تنازلياً
+    if (left.brand !== right.brand) return left.brand - right.brand;
     const priceA = a.salePrice ?? a.originalPrice ?? 0;
     const priceB = b.salePrice ?? b.originalPrice ?? 0;
     return priceB - priceA;
   });
+  return rows.map(row => row.product);
 }

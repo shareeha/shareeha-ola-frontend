@@ -6,13 +6,13 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
   const { id } = await params;
   const res = await fetch(`${getBackend()}/api/products/${id}`, {
     method: "GET",
-    next: { revalidate: 300, tags: ["products", `product_${id}`] },
+    next: { revalidate: 300, tags: ["product-details", `product_${id.toLowerCase()}`] },
   });
   const data = await res.json();
   return NextResponse.json(data, {
     status: res.status,
     headers: {
-      "Cache-Control": "public, max-age=0, s-maxage=300, stale-while-revalidate=60",
+      "Cache-Control": res.ok ? "public, max-age=0, must-revalidate" : "no-store",
     },
   });
 }

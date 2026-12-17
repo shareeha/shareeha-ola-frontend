@@ -1,6 +1,7 @@
 ﻿"use client";
 
-import { useEffect, useState } from "react";
+import { useMemo, useState } from "react";
+import { useCatalogList } from "../lib/useCatalogList";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import {
@@ -23,21 +24,13 @@ const BRANDS = [
 
 
 
-export default function RoutersClient({ initialProducts = [] }: { initialProducts?: Product[] }) {
-  const [rawProducts, setRawProducts] = useState<Product[]>(initialProducts);
-  const [loading, setLoading] = useState(initialProducts.length === 0);
+export default function RoutersClient({ initialProducts }: { initialProducts?: Product[] }) {
+  const { data, loading } = useCatalogList("category=routers&cardOnly=true", initialProducts);
+  const rawProducts = useMemo(() => sortProducts(data), [data]);
   const [page, setPage] = useState(1);
 
   const { filters, filtered } = useProductFilters(rawProducts);
 
-  useEffect(() => {
-    if (initialProducts.length > 0 && rawProducts === initialProducts) return;
-    fetch(`/api/products?category=routers&cardOnly=true`)
-      .then((r) => r.json())
-      .then((data: Product[]) => setRawProducts(sortProducts(data)))
-      .catch(() => {})
-      .finally(() => setLoading(false));
-  }, [initialProducts]);
 
   const [prevFilters, setPrevFilters] = useState(filters);
   if (prevFilters !== filters) { setPrevFilters(filters); if (page !== 1) setPage(1); }

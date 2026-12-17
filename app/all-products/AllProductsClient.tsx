@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useMemo, useState } from "react";
+import { useCatalogList } from "../lib/useCatalogList";
 import { useSearchParams } from "next/navigation";
 import Image from "next/image";
 import { motion } from "framer-motion";
@@ -13,7 +14,7 @@ import ProductsGrid from "../(categories)/[slug]/components/ProductsGrid";
 
 
 export default function AllProductsClient({
-  initialProducts = [],
+  initialProducts,
   initialBrand = "",
 }: {
   initialProducts?: Product[];
@@ -22,27 +23,12 @@ export default function AllProductsClient({
   const searchParams = useSearchParams();
   const brand = searchParams.get("brand") ?? initialBrand;
 
-  const [rawProducts, setRawProducts] = useState<Product[]>(initialProducts);
-  const [loading, setLoading] = useState(initialProducts.length === 0);
+  const { data, loading } = useCatalogList(brand ? "brand=" + encodeURIComponent(brand) + "&cardOnly=true" : "cardOnly=true", brand === initialBrand ? initialProducts : undefined);
+  const rawProducts = useMemo(() => sortProducts(data, !!brand), [data, brand]);
   const [page, setPage] = useState(1);
 
   const { filters, filtered } = useProductFilters(rawProducts);
 
-  useEffect(() => {
-    // If we already have matching products from server render, skip initial fetch
-    if (initialProducts.length > 0 && brand === initialBrand && rawProducts === initialProducts) {
-      return;
-    }
-    const url = brand
-      ? `/api/products?brand=${encodeURIComponent(brand)}&cardOnly=true`
-      : `/api/products?cardOnly=true`;
-    setLoading(true);
-    fetch(url)
-      .then((r) => r.json())
-      .then((data: Product[]) => setRawProducts(sortProducts(data, !!brand)))
-      .catch(() => {})
-      .finally(() => setLoading(false));
-  }, [brand, initialBrand]);
 
   const [prevFilters, setPrevFilters] = useState(filters);
   if (prevFilters !== filters) { setPrevFilters(filters); if (page !== 1) setPage(1); }

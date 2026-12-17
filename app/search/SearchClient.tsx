@@ -2,6 +2,8 @@
 
 import { useEffect, useState, useMemo } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
+import { fetchCatalog } from "../lib/storefrontLive";
+import { useCatalogRevision } from "../lib/catalogUpdates";
 import Link from "next/link";
 import { Search, X, ArrowUpDown, PackageSearch, ArrowLeft } from "lucide-react";
 import ProductCard from "../components/products/ProductCard";
@@ -11,6 +13,7 @@ const POPULAR_BRANDS = ["الكل", "STC", "موبايلي", "زين", "فيرج
 
 export default function SearchClient() {
   const router = useRouter();
+  const revision = useCatalogRevision();
   const searchParams = useSearchParams();
   const initialQuery = searchParams.get("q") || "";
 
@@ -31,32 +34,37 @@ export default function SearchClient() {
   useEffect(() => {
     const trimmed = searchTerm.trim();
     if (trimmed === debouncedQuery) return;
-    const t = setTimeout(() => setDebouncedQuery(trimmed), 350);
+    const t = setTimeout(() => setDebouncedQuery(trimmed), 450);
     return () => clearTimeout(t);
   }, [searchTerm, debouncedQuery]);
 
   useEffect(() => {
     const q = debouncedQuery;
+    if (q !== searchTerm.trim()) { setLoading(true); return; }
+    if (q.length === 1) { setProducts([]); setLoading(false); return; }
     setLoading(true);
 
     const controller = new AbortController();
-    const url = q ? `/api/products?q=${encodeURIComponent(q)}&cardOnly=true` : `/api/products?limit=24&cardOnly=true`;
+    const params = new URLSearchParams({ cardOnly: "true" });
+    if (q) params.set("q", q);
+    else params.set("limit", "24");
+    if (revision) params.set("fresh", "1");
 
-    fetch(url, { signal: controller.signal })
-      .then((r) => r.json())
+    fetchCatalog(params.toString(), controller.signal)
+      .then((r) => { if (!r.ok) throw new Error("Search unavailable"); return r.json(); })
       .then((data) => {
         const list = Array.isArray(data) ? data : Array.isArray(data?.products) ? data.products : [];
-        setProducts(list);
+        if (!controller.signal.aborted) setProducts(list);
       })
       .catch((err) => {
-        if (err.name !== "AbortError") {
+        if (!controller.signal.aborted && err.name !== "AbortError") {
           setProducts([]);
         }
       })
-      .finally(() => setLoading(false));
+      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
 
     return () => controller.abort();
-  }, [debouncedQuery]);
+  }, [debouncedQuery, searchTerm, revision]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -226,7 +234,7 @@ export default function SearchClient() {
             >
               إعادة ضبط البحث
             </button>
-            <Link
+            <Link prefetch={false}
               href="/all-products"
               className="inline-flex items-center gap-2 px-5 py-2 text-xs font-bold text-white bg-[#01226B] hover:bg-[#005AAD] rounded-xl transition shadow-xs"
             >

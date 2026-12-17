@@ -1,4 +1,5 @@
-﻿import SimCardsClient from "./SimCardsClient";
+﻿import StoreUpdates from "../components/StoreUpdates";
+import SimCardsClient from "./SimCardsClient";
 import type { Product } from "../components/products/types";
 import { sortProducts } from "../lib/sortProducts";
 import type { Metadata } from "next";
@@ -32,7 +33,7 @@ const BACKEND =
   process.env.NEXT_PUBLIC_API_URL ||
   "https://aware-truth-production-efe58e05.up.railway.app";
 
-async function getSimCards(): Promise<Product[]> {
+async function getSimCards(): Promise<Product[] | undefined> {
   try {
     const res = await fetch(
       `${BACKEND}/api/products?category=sim-cards&cardOnly=true`,
@@ -41,21 +42,22 @@ async function getSimCards(): Promise<Product[]> {
         signal: AbortSignal.timeout(3000),
       }
     );
-    if (!res.ok) return [];
+    if (!res.ok) return undefined;
     const data = await res.json();
     const raw = Array.isArray(data)
       ? data
       : Array.isArray(data?.products)
       ? data.products
-      : [];
-    return sortProducts(raw);
+      : undefined;
+    return raw ? sortProducts(raw) : undefined;
   } catch {
-    return [];
+    return undefined;
   }
 }
 
 export default async function SimCardsPage() {
-  const products = await getSimCards();
+  const initialProducts = await getSimCards();
+  const products = initialProducts ?? [];
 
   const breadcrumbJsonLd = {
     "@context": "https://schema.org",
@@ -92,6 +94,7 @@ export default async function SimCardsPage() {
 
   return (
     <>
+      <StoreUpdates />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
@@ -100,7 +103,7 @@ export default async function SimCardsPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListJsonLd) }}
       />
-      <SimCardsClient initialProducts={products} />
+      <SimCardsClient initialProducts={initialProducts} />
     </>
   );
 }

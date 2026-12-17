@@ -25,7 +25,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
   const data = await res.json();
   if (res.ok) {
     try {
-      revalidateProducts(id);
+      revalidateProducts(id, res.headers.get("X-Product-Group-Changed") !== "0");
     } catch {}
   }
   return NextResponse.json(data, { status: res.status });
@@ -54,7 +54,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   const data = await res.json();
   if (res.ok) {
     try {
-      revalidateProducts(id);
+      revalidateProducts(id, false);
     } catch {}
   }
   return NextResponse.json(data, { status: res.status });

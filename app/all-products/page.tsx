@@ -1,4 +1,5 @@
-﻿import { Suspense } from "react";
+﻿import StoreUpdates from "../components/StoreUpdates";
+import { Suspense } from "react";
 import AllProductsClient from "./AllProductsClient";
 import type { Product } from "../components/products/types";
 import { sortProducts } from "../lib/sortProducts";
@@ -28,7 +29,7 @@ export const metadata: Metadata = {
 
 export const revalidate = 86400;
 
-async function getAllProducts(): Promise<Product[]> {
+async function getAllProducts(): Promise<Product[] | undefined> {
   const BACKEND =
     process.env.BACKEND_URL ||
     process.env.NEXT_PUBLIC_API_URL ||
@@ -38,21 +39,21 @@ async function getAllProducts(): Promise<Product[]> {
       next: { revalidate: 86400, tags: ["products"] },
       signal: AbortSignal.timeout(4000),
     });
-    if (!res.ok) return [];
+    if (!res.ok) return undefined;
     const data = await res.json();
     return Array.isArray(data)
       ? data
       : Array.isArray(data?.products)
       ? data.products
-      : [];
+      : undefined;
   } catch {
-    return [];
+    return undefined;
   }
 }
 
 export default async function AllProductsPage() {
   const rawProducts = await getAllProducts();
-  const products = sortProducts(rawProducts, false);
+  const products = sortProducts(rawProducts ?? [], false);
 
   const breadcrumbJsonLd = {
     "@context": "https://schema.org",
@@ -89,6 +90,7 @@ export default async function AllProductsPage() {
 
   return (
     <>
+      <StoreUpdates />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
@@ -98,7 +100,7 @@ export default async function AllProductsPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListJsonLd) }}
       />
       <Suspense>
-        <AllProductsClient initialProducts={products} />
+        <AllProductsClient initialProducts={rawProducts ? products : undefined} />
       </Suspense>
     </>
   );

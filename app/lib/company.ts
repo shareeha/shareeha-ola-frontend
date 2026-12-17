@@ -6,6 +6,7 @@ const BACKEND =
   "https://aware-truth-production-efe58e05.up.railway.app";
 
 export interface CompanyData {
+  updatedAt?: string;
   logo?: string;
   nameAr?: string;
   nameEn?: string;

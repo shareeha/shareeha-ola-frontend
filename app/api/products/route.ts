@@ -22,38 +22,46 @@ export async function GET(req: NextRequest) {
   if (sort) params.set("sort", sort);
 
   const primaryUrl = `${getBackend()}/api/products?${params.toString()}`;
-  const fetchInit: RequestInit = q
+  const fresh = Boolean(q) || searchParams.get("fresh") === "1" || params.toString().length > 320;
+  const fetchInit: RequestInit = fresh
     ? { method: "GET", cache: "no-store" }
     : { method: "GET", next: { revalidate: 300, tags: ["products"] } };
-  let res: Response | null = null;
+  const timeout = AbortSignal.timeout(12000);
+  fetchInit.signal = fresh && req.signal && AbortSignal.any
+    ? AbortSignal.any([req.signal, timeout])
+    : timeout;
+  fetchInit.headers = { "X-Catalog-Stream": "1" };
+  const urls = [primaryUrl];
+  if (getBackend() !== FALLBACK_BACKEND) {
+    urls.push(FALLBACK_BACKEND + "/api/products?" + params);
+  }
 
-  try {
-    res = await fetch(primaryUrl, fetchInit);
-    if (!res.ok && getBackend() !== FALLBACK_BACKEND) {
-      res = await fetch(`${FALLBACK_BACKEND}/api/products?${params.toString()}`, fetchInit);
-    }
-  } catch {
-    if (getBackend() !== FALLBACK_BACKEND) {
-      try {
-        res = await fetch(`${FALLBACK_BACKEND}/api/products?${params.toString()}`, fetchInit);
-      } catch {
-        // Both failed
-      }
+  let res: Response | null = null;
+  for (const url of urls) {
+    if (fetchInit.signal.aborted) break;
+    try {
+      res = await fetch(url, fetchInit);
+      if (res.ok) break;
+      await res.body?.cancel().catch(() => {});
+    } catch {
+      // Retry only the configured fallback within the original deadline.
     }
   }
 
-  if (!res || !res.ok) {
+  if (!res?.ok) {
     return NextResponse.json([], {
-      status: 200,
+      status: fresh ? 502 : 200,
       headers: { "Cache-Control": "no-store" },
     });
   }
 
-  const data = await res.json();
-  return NextResponse.json(data, {
-    status: res.status,
-    headers: q
-      ? { "Cache-Control": "no-store" }
-      : { "Cache-Control": "public, max-age=0, s-maxage=300, stale-while-revalidate=60" },
-  });
+  const headers = {
+    "Cache-Control": fresh ? "no-store" : "public, max-age=0, must-revalidate",
+    "Content-Type": "application/json",
+  };
+  // Older backends still use the original JSON validation path.
+  if (res.headers.get("X-Catalog-JSON") === "1" && res.body) {
+    return new NextResponse(res.body, { status: res.status, headers });
+  }
+  return NextResponse.json(await res.json(), { status: res.status, headers });
 }

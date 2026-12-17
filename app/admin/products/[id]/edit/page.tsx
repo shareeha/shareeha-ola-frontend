@@ -1,4 +1,5 @@
 "use client";
+import { notifyCatalogUpdated } from "../../../../lib/catalogUpdates";
 import { useEffect, useRef, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { toast } from "react-hot-toast";
@@ -287,6 +288,7 @@ export default function EditProductPage() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "فشل الحفظ");
+      notifyCatalogUpdated(id);
       toast.success("تم تعديل المنتج بنجاح ✅");
       router.push("/admin/products");
     } catch (err: unknown) {

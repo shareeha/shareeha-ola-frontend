@@ -47,6 +47,24 @@ export function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL('/maintenance', request.url));
   }
 
+  // Next 15.5.28 checks the ID length before resolving an action. Keep its
+  // not-found response, without invoking page rendering for malformed headers.
+  if (request.method === 'POST' &&
+      (/^\/(?:about|all-products|auth|routers|search|sim-cards)?$/.test(pathname) ||
+       /^\/product\/[a-f0-9]{24}$/i.test(pathname))) {
+    const action = request.headers.get('next-action');
+    if (action !== null && action.length !== 42) {
+      return new NextResponse('Server action not found.', {
+        status: 404,
+        headers: {
+          'x-nextjs-action-not-found': '1',
+          'Content-Type': 'text/plain',
+          'Cache-Control': 'no-store',
+        },
+      });
+    }
+  }
+
   const response = NextResponse.next();
 
   // Security headers

@@ -1,13 +1,19 @@
-﻿import { NextRequest, NextResponse } from "next/server";
-import { getBackend, forwardCookies } from "../../admin/_lib";
+﻿import { NextResponse } from "next/server";
+import { getBackend } from "../../admin/_lib";
 
-export async function GET(req: NextRequest) {
+export const dynamic = "force-static";
+export const revalidate = 300;
+
+export async function GET() {
   try {
-    const res = await fetch(`${getBackend()}/api/products/featured`, forwardCookies(req, { method: "GET" }));
-    if (!res.ok) return NextResponse.json([], { status: 200 });
-    const data: unknown[] = await res.json();
-    return NextResponse.json(Array.isArray(data) ? data : []);
-  } catch {
-    return NextResponse.json([], { status: 200 });
-  }
+    const res = await fetch(`${getBackend()}/api/products/featured`, {
+      next: { revalidate: 300, tags: ["products", "featured"] },
+      signal: AbortSignal.timeout(10000),
+    });
+    if (res.ok) {
+      const data = await res.json();
+      if (Array.isArray(data)) return NextResponse.json(data);
+    }
+  } catch { /* Allow a later retry when the origin is unavailable. */ }
+  return NextResponse.json([], { status: 503, headers: { "Cache-Control": "no-store" } });
 }

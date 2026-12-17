@@ -1,4 +1,5 @@
 ﻿"use client";
+import { notifyCatalogUpdated } from "../../../lib/catalogUpdates";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
@@ -249,6 +250,7 @@ export default function NewProductPage() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "فشل الحفظ");
+      notifyCatalogUpdated();
       toast.success("تم إضافة المنتج بنجاح ✅");
       router.push("/admin/products");
     } catch (err: unknown) {

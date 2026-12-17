@@ -1,4 +1,5 @@
 ﻿"use client";
+import { notifyCompanyUpdated } from "../../../lib/companyUpdates";
 import { useCallback, useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { useCompanyStore } from "../../../store/companyStore";
@@ -64,6 +65,7 @@ export function useCompany() {
       const fullUrl = json.url.startsWith("http") ? json.url : `${API}${json.url}`;
       setData((prev) => ({ ...prev, [key]: fullUrl }));
       if (key === "logo") setLogo(fullUrl);
+      notifyCompanyUpdated();
       toast.success("تم رفع الصورة");
     } catch {
       toast.error("فشل رفع الصورة");
@@ -82,6 +84,7 @@ export function useCompany() {
       if (!res.ok) { toast.error("فشل حذف الصورة"); return; }
       setData((prev) => ({ ...prev, [key]: "" }));
       if (key === "logo") setLogo("");
+      notifyCompanyUpdated();
       toast.success("تم حذف الصورة");
     } catch {
       toast.error("فشل حذف الصورة");
@@ -120,6 +123,7 @@ export function useCompany() {
         details: data.details || "",
       });
 
+      notifyCompanyUpdated();
       toast.success("تم حفظ بيانات الشركة");
     } catch {
       toast.error("فشل الحفظ");
