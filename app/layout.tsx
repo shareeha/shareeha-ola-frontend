@@ -154,6 +154,17 @@ export default async function RootLayout({
   return (
     <html lang="ar" dir="rtl" className={cairo.variable}>
       <head>
+        <Script id="google-tag-manager" strategy="beforeInteractive">
+          {`window.dataLayer = window.dataLayer || [];
+window.dataLayer.push({"gtm.start": Date.now(), event: "gtm.js"});
+function gtag(){ window.dataLayer.push(arguments); }
+(function () {
+  var script = document.createElement("script");
+  script.async = true;
+  script.src = "https://www.googletagmanager.com/gtm.js?id=GTM-WT8BBXSQ";
+  document.head.appendChild(script);
+})();`}
+        </Script>
         <meta name="domain-verification" content="43efa0d6d7767f51273921f2463fe64e858a40324aae58b636b6701d6160b16a" />
 
         {/* Preconnect to Image CDN */}
@@ -178,6 +189,15 @@ snaptr('init','fa4cbf22-9c14-43d5-a2e6-0a1910358f11',{});`}
         suppressHydrationWarning
       >
 
+        <noscript>
+          <iframe
+            title="Google Tag Manager"
+            src="https://www.googletagmanager.com/ns.html?id=GTM-WT8BBXSQ"
+            height="0"
+            width="0"
+            style={{ display: "none", visibility: "hidden" }}
+          />
+        </noscript>
         <ClientLayout footer={<Footer />} whatsapp={company.whatsapp}>
           {children}
         </ClientLayout>

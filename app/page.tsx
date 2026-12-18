@@ -1,4 +1,3 @@
-import Script from "next/script";
 import HeroSection from "./components/HeroSection";
 import PartnersSection from "./components/PartnersSection";
 import MostDemandedSection from "./components/MostDemandedSection";
@@ -151,27 +150,6 @@ export default async function Home() {
 
   return (
     <>
-      {/* Google Tag Manager */}
-      <Script
-        src="https://www.googletagmanager.com/gtm.js?id=GTM-5XR25KPJ"
-        strategy="afterInteractive"
-      />
-      <Script id="google-tag-manager" strategy="afterInteractive">
-        {`
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('js', new Date());
-        `}
-      </Script>
-      {/* Google Tag Manager (noscript) */}
-      <noscript>
-        <iframe
-          src="https://www.googletagmanager.com/ns.html?id=GTM-5XR25KPJ"
-          height="0"
-          width="0"
-          style={{ display: "none", visibility: "hidden" }}
-        />
-      </noscript>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }}
