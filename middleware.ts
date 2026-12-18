@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
 // Block known aggressive scrapers and automated code/image scraping tools
-const BLOCKED_BOT_REGEX = /bytespider|petalbot|ahrefsbot|semrushbot|mj12bot|dotbot|petalbot|dataforseobot|baiduspider|yandexbot|sogou|zoominfo|seekport|python-requests|aiohttp|scrapy|urllib|curl|wget|httpclient|phantomjs|headlesschrome|puppeteer|playwright|selenium|beautifulsoup|httrack/i;
+const BLOCKED_BOT_REGEX = /petalbot|ahrefsbot|semrushbot|mj12bot|dotbot|petalbot|dataforseobot|baiduspider|yandexbot|sogou|zoominfo|seekport|python-requests|aiohttp|scrapy|urllib|curl|wget|httpclient|phantomjs|headlesschrome|puppeteer|playwright|selenium|beautifulsoup|httrack/i;
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -16,7 +16,10 @@ export function middleware(request: NextRequest) {
 
   // Block aggressive commercial crawlers instantly at the Edge
   const userAgent = request.headers.get('user-agent') || '';
-  if (!isFeedRequest && BLOCKED_BOT_REGEX.test(userAgent)) {
+  const blockedByteSpider = /bytespider/i.test(userAgent) &&
+    !((request.method === 'GET' || request.method === 'HEAD') &&
+      /^\/product\/[a-f0-9]{24}\/?$/i.test(pathname));
+  if (!isFeedRequest && (blockedByteSpider || BLOCKED_BOT_REGEX.test(userAgent))) {
     return new NextResponse(null, { status: 403 });
   }
 

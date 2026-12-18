@@ -14,7 +14,6 @@ export default function robots(): MetadataRoute.Robots {
           "MJ12bot",
           "DotBot",
           "PetalBot",
-          "Bytespider",
           "DataForSeoBot",
           "Baiduspider",
           "YandexBot",
@@ -24,9 +23,22 @@ export default function robots(): MetadataRoute.Robots {
         ],
         disallow: ["/"],
       },
+      {
+        userAgent: "Bytespider",
+        allow: [
+          "/tiktok-catalog.xml",
+          "/api/catalog/tiktok",
+          "/api/feeds/tiktok-catalog",
+          "/product/",
+          "/catalog/",
+          "/_next/static/",
+          "/_next/image",
+        ],
+        disallow: ["/"],
+      },
       // TikTok Catalog / Ad crawler
       {
-        userAgent: ["TikTokBot", "ByteDance"],
+        userAgent: ["TikTokBot", "TikTokSpider", "ByteDance"],
         allow: [
           "/tiktok-catalog.xml",
           "/api/catalog/tiktok",

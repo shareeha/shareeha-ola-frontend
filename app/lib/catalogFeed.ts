@@ -108,9 +108,18 @@ const CATALOG_IMAGE_REPLACEMENTS: Readonly<Record<string, string>> = {
 };
 
 function resolveCatalogImageUrl(image: string, siteUrl: string): string {
-  image = localProductImage(image) ?? image;
-  const url = /^https?:\/\//.test(image) ? image : `${siteUrl}${image.startsWith("/") ? "" : "/"}${image}`;
-  return CATALOG_IMAGE_REPLACEMENTS[url] ?? url;
+  if (localProductImage(image) || image === "/virgin-internet.webp") {
+    return siteUrl + "/catalog/virgin-internet.jpg";
+  }
+  const url = new URL(CATALOG_IMAGE_REPLACEMENTS[image] ?? image, siteUrl);
+  if (url.hostname === "res.cloudinary.com" && url.pathname.includes("/image/upload/")) {
+    // The original PNG is available only under its legacy Cloudinary URL.
+    if (url.pathname.endsWith("_rdp3pf.webp")) return siteUrl + "/catalog/rdp3pf.png";
+    const format = url.pathname.endsWith("_n7gvqw.webp") ? ".png" : ".jpg";
+    url.pathname = url.pathname.replace(/\bf_auto\b/g, "f_jpg")
+      .replace(/\.(webp|avif|gif|jpeg)$/i, format);
+  }
+  return url.href;
 }
 
 function escapeCsvField(field: unknown): string {
@@ -136,7 +145,7 @@ export function buildTikTokXmlFeed(products: FeedProduct[], siteUrl: string = ge
       const productUrl = `${siteUrl}/product/${id}`;
 
       // Pick image & ensure absolute URL
-      const imageUrl = resolveCatalogImageUrl(product.image || product.images?.[0] || "/icon.png", siteUrl);
+      const imageUrl = resolveCatalogImageUrl(product.image || product.images?.[0] || "/icon1.png", siteUrl);
 
       // Calculate prices - always use the final effective price after discount (سعر البيع الفعلي)
       const origPrice = Number(product.originalPrice) || Number(product.price) || 0;
@@ -215,7 +224,7 @@ export function buildTikTokCsvFeed(products: FeedProduct[], siteUrl: string = ge
       title;
 
     const productUrl = `${siteUrl}/product/${id}`;
-    const imageUrl = resolveCatalogImageUrl(product.image || product.images?.[0] || "/icon.png", siteUrl);
+    const imageUrl = resolveCatalogImageUrl(product.image || product.images?.[0] || "/icon1.png", siteUrl);
 
     const origPrice = Number(product.originalPrice) || Number(product.price) || 0;
     const salePrice = Number(product.salePrice);

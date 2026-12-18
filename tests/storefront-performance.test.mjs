@@ -290,3 +290,35 @@ test("search carries filter, offset and sort and never caches typed terms", asyn
   assert.equal(params.get("brand"), "STC");
   assert.equal(request.options.cache, "no-store");
 });
+
+test("Bytespider can read catalog landing pages but stays blocked elsewhere", () => {
+  const { middleware } = load("middleware.ts", { "next/server": { NextResponse: class extends Response {
+    static next() { return new Response(); }
+  } } });
+  const page = "/product/" + id;
+  const status = (pathname, method = "GET", agent = "Bytespider") => middleware({
+    method, nextUrl: { pathname }, headers: new Headers({ "user-agent": agent }),
+  }).status;
+  assert.equal(status(page), 200);
+  assert.equal(status(page, "HEAD"), 200);
+  assert.equal(status("/tiktok-catalog.xml"), 200);
+  assert.equal(status(page, "POST"), 403);
+  assert.equal(status("/account/"), 403);
+  assert.equal(status(page, "GET", "AhrefsBot"), 403);
+});
+
+test("catalog feeds publish JPG or PNG for main and extra product images", () => {
+  const storefront = load("app/lib/storefront.ts");
+  const feed = load("app/lib/catalogFeed.ts", { "./storefront": storefront, "./exportProducts": {} });
+  const cdn = "https://res.cloudinary.com/vjk72vce/image/upload/";
+  const products = [{ _id: id, name: "Plan", image: cdn + "plan.webp",
+    images: [cdn + "plan.webp", cdn + "detail.webp"] },
+    { _id: other, name: "Virgin", image: "/virgin-internet.webp" }];
+  const xml = feed.buildTikTokXmlFeed(products);
+  for (const data of [xml, feed.buildTikTokCsvFeed(products)]) {
+    assert.ok(data.includes(cdn + "plan.jpg"));
+    assert.ok(data.includes(storefront.SITE_URL + "/catalog/virgin-internet.jpg"));
+    assert.ok(!data.includes(".webp"));
+  }
+  assert.ok(xml.includes(cdn + "detail.jpg"));
+});
