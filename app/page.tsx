@@ -12,8 +12,7 @@ const BACKEND =
   process.env.BACKEND_URL ||
   process.env.NEXT_PUBLIC_API_URL ||
   "https://shareha-ola-backend.vercel.app";
-const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL || "https://alshariihaaloula.com";
+import { SITE_URL } from "@/app/lib/storefront";
 
 export const revalidate = 604800;
 

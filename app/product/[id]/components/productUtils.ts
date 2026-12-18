@@ -1,8 +1,11 @@
+import { localProductImage } from "@/app/lib/storefront";
 import type { Product } from "../../../components/products/types";
 
 const API = process.env.NEXT_PUBLIC_API_URL || "";
 
 export const resolveImgUrl = (src?: string | null): string => {
+  const local = localProductImage(src);
+  if (local) return local;
   if (!src) return "";
   if (src.startsWith("http")) {
     const clean = encodeURI(decodeURI(src));

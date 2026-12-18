@@ -4,8 +4,7 @@ import { getCompany } from "../lib/getCompany";
 
 export const revalidate = 2592000;
 
-const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL || "https://www.shareehapro.com";
+import { SITE_URL } from "@/app/lib/storefront";
 const SITE_NAME = "الشريحه جوال";
 
 export const metadata: Metadata = {

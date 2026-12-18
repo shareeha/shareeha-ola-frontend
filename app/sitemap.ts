@@ -1,8 +1,7 @@
 import { exportProducts } from "./lib/exportProducts";
 ﻿import { MetadataRoute } from "next";
 
-const BASE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL || "https://www.shareehapro.com";
+import { SITE_URL as BASE_URL } from "@/app/lib/storefront";
 const BACKEND_URL =
   process.env.BACKEND_URL ||
   process.env.NEXT_PUBLIC_API_URL ||

@@ -4,8 +4,7 @@ import { sortProducts } from "../../lib/sortProducts";
 import type { Product } from "../../components/products/types";
 import CategoryPageClient from "./CategoryPageClient";
 
-const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL || "https://www.shareehapro.com";
+import { SITE_URL } from "@/app/lib/storefront";
 const SITE_NAME = "الشريحه جوال";
 const BACKEND =
   process.env.BACKEND_URL ||

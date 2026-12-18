@@ -1,3 +1,4 @@
+import { SITE_URL } from "./lib/storefront";
 ﻿import { MetadataRoute } from "next";
 
 export const revalidate = 86400;
@@ -63,6 +64,6 @@ export default function robots(): MetadataRoute.Robots {
         ],
       },
     ],
-    sitemap: `${process.env.NEXT_PUBLIC_SITE_URL || "https://www.shareehapro.com"}/sitemap.xml`,
+    sitemap: `${SITE_URL}/sitemap.xml`,
   };
 }

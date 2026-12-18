@@ -1,3 +1,4 @@
+import { SITE_URL, localProductImage } from "./storefront";
 import { exportProducts } from "./exportProducts";
 /**
  * TikTok Catalog Feed Generator
@@ -22,31 +23,11 @@ export interface FeedProduct {
   warrantyYears?: number;
 }
 
-const DEFAULT_SITE_URL = "https://www.alshariihaaloula.com";
 const DEFAULT_BRAND = "الشريحه جوال";
 const DEFAULT_CURRENCY = "SAR";
 
-/**
- * Returns clean single site URL without commas or trailing slashes
- */
 export function getCleanSiteUrl(): string {
-  const envUrl = process.env.NEXT_PUBLIC_SITE_URL || process.env.SITE_URL;
-  if (!envUrl) return DEFAULT_SITE_URL;
-
-  // Split comma-separated URLs and pick the first valid HTTPS/HTTP URL
-  const candidates = envUrl
-    .split(",")
-    .map((u) => u.trim().replace(/\/+$/, ""))
-    .filter(Boolean);
-
-  // Prefer https if available
-  const httpsUrl = candidates.find((u) => u.startsWith("https://"));
-  if (httpsUrl) return httpsUrl;
-
-  const httpUrl = candidates.find((u) => u.startsWith("http://"));
-  if (httpUrl) return httpUrl;
-
-  return DEFAULT_SITE_URL;
+  return SITE_URL;
 }
 
 /**
@@ -120,8 +101,6 @@ function escapeXmlCdata(text: string): string {
 }
 
 const CATALOG_IMAGE_REPLACEMENTS: Readonly<Record<string, string>> = {
-  "https://res.cloudinary.com/ngfemipv/image/upload/v1795639965/products/rvwwhqyax9vdkb3blqxc.webp":
-    "https://res.cloudinary.com/ngfemipv/image/upload/v1796418034/rvwwhqyax9vdkb3blqxc.webp",
   "https://res.cloudinary.com/ngfemipv/image/upload/v1795639970/products/ua9wgsdagfmvbsei6gmr.webp":
     "https://res.cloudinary.com/ngfemipv/image/upload/v1796418096/ua9wgsdagfmvbsei6gmr.webp",
   "https://res.cloudinary.com/ngfemipv/image/upload/v1795639986/products/yfatqghfisw9pzscn6hx.webp":
@@ -129,6 +108,7 @@ const CATALOG_IMAGE_REPLACEMENTS: Readonly<Record<string, string>> = {
 };
 
 function resolveCatalogImageUrl(image: string, siteUrl: string): string {
+  image = localProductImage(image) ?? image;
   const url = /^https?:\/\//.test(image) ? image : `${siteUrl}${image.startsWith("/") ? "" : "/"}${image}`;
   return CATALOG_IMAGE_REPLACEMENTS[url] ?? url;
 }

@@ -9,8 +9,7 @@ const BACKEND =
   process.env.BACKEND_URL ||
   process.env.NEXT_PUBLIC_API_URL ||
   "https://shareha-ola-backend.vercel.app";
-const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL || "https://www.shareehapro.com";
+import { SITE_URL, localProductImage } from "@/app/lib/storefront";
 
 export const revalidate = 604800;
 export const dynamicParams = true;
@@ -91,7 +90,9 @@ export async function generateMetadata({
     : `اشتري ${productName}${parts.length ? " - " + parts.join(" | ") : ""} من ${siteName} بأفضل سعر مع شحن سريع وتفعيل فوري لجميع مناطق المملكة`;
 
   const rawImg = product.images?.[0] || product.image || "";
-  const imageUrl = rawImg
+  const imageUrl = localProductImage(rawImg)
+    ? SITE_URL + localProductImage(rawImg)
+    : rawImg
     ? rawImg.startsWith("http")
       ? rawImg
       : `${BACKEND}${rawImg}`
@@ -156,7 +157,9 @@ export default async function ProductPage({
   const siteName = company.nameAr || "الشريحه جوال";
   const price = product?.salePrice || product?.originalPrice || product?.price || 0;
   const rawImg = product?.images?.[0] || product?.image || "";
-  const imageUrl = rawImg
+  const imageUrl = localProductImage(rawImg)
+    ? SITE_URL + localProductImage(rawImg)
+    : rawImg
     ? rawImg.startsWith("http")
       ? rawImg
       : `${BACKEND}${rawImg}`

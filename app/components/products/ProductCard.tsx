@@ -1,5 +1,6 @@
 "use client";
 
+import { localProductImage } from "@/app/lib/storefront";
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -17,6 +18,8 @@ import { pushAddToCart } from "../../lib/gtmEvents";
 
 const API = process.env.NEXT_PUBLIC_API_URL || "";
 const resolveImgUrl = (src: string) => {
+  const local = localProductImage(src);
+  if (local) return local;
   if (!src) return "";
   if (src.startsWith("http")) {
     const clean = encodeURI(decodeURI(src));

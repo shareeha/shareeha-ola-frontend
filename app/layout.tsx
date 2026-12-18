@@ -15,7 +15,7 @@ const cairo = Cairo({
 });
 
 // Single source of truth for the production domain
-const SITE_URL = "https://alshariihaaloula.com";
+import { SITE_URL } from "@/app/lib/storefront";
 
 export const viewport: Viewport = {
   themeColor: "#01226B",
