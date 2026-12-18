@@ -4,7 +4,7 @@ import type { Product } from "./products/types";
 const BACKEND =
   process.env.BACKEND_URL ||
   process.env.NEXT_PUBLIC_API_URL ||
-  "https://aware-truth-production-efe58e05.up.railway.app";
+  "https://shareha-ola-backend.vercel.app";
 
 async function getMostDemanded(): Promise<Product[]> {
   // Express already selects fallback products when there are no featured items.

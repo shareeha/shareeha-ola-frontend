@@ -6,7 +6,7 @@ const BASE_URL =
 const BACKEND_URL =
   process.env.BACKEND_URL ||
   process.env.NEXT_PUBLIC_API_URL ||
-  "https://aware-truth-production-efe58e05.up.railway.app";
+  "https://shareha-ola-backend.vercel.app";
 
 // Static public pages — no admin, auth, checkout, cart, account
 const staticRoutes: {

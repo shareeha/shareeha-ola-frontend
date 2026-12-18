@@ -10,7 +10,7 @@ const SITE_NAME = "الشريحه جوال";
 const BACKEND =
   process.env.BACKEND_URL ||
   process.env.NEXT_PUBLIC_API_URL ||
-  "https://aware-truth-production-efe58e05.up.railway.app";
+  "https://shareha-ola-backend.vercel.app";
 
 export const dynamicParams = true;
 export const revalidate = 604800;

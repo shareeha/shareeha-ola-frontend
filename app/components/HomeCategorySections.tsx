@@ -11,7 +11,7 @@ type BrandSection = {
 const BACKEND =
   process.env.BACKEND_URL ||
   process.env.NEXT_PUBLIC_API_URL ||
-  "https://aware-truth-production-efe58e05.up.railway.app";
+  "https://shareha-ola-backend.vercel.app";
 
 async function getSections(): Promise<BrandSection[]> {
   const response = await fetch(`${BACKEND}/api/products/home-sections?fresh=1`, {

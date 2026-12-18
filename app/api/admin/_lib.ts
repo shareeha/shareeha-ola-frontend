@@ -1,7 +1,7 @@
 ﻿import { NextRequest } from "next/server";
 import { revalidatePath, revalidateTag } from "next/cache";
 
-const BACKEND = "https://aware-truth-production-efe58e05.up.railway.app";
+const BACKEND = "https://shareha-ola-backend.vercel.app";
 
 export function getBackend(): string {
   return process.env.BACKEND_URL || process.env.NEXT_PUBLIC_API_URL || BACKEND;

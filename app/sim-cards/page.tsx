@@ -31,7 +31,7 @@ export const revalidate = 86400;
 const BACKEND =
   process.env.BACKEND_URL ||
   process.env.NEXT_PUBLIC_API_URL ||
-  "https://aware-truth-production-efe58e05.up.railway.app";
+  "https://shareha-ola-backend.vercel.app";
 
 async function getSimCards(): Promise<Product[] | undefined> {
   try {

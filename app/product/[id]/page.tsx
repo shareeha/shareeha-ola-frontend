@@ -8,7 +8,7 @@ import type { Product } from "../../components/products/types";
 const BACKEND =
   process.env.BACKEND_URL ||
   process.env.NEXT_PUBLIC_API_URL ||
-  "https://aware-truth-production-efe58e05.up.railway.app";
+  "https://shareha-ola-backend.vercel.app";
 const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL || "https://www.shareehapro.com";
 
