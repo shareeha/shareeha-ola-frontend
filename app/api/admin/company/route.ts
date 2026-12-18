@@ -19,10 +19,6 @@ export async function PUT(req: NextRequest) {
   }));
   if (!res.ok) return NextResponse.json({ error: "Backend unavailable" }, { status: res.status });
   const data = await res.json();
-  try {
-    revalidateCompany();
-  } catch (err) {
-    console.error("Revalidation error:", err);
-  }
+  revalidateCompany();
   return NextResponse.json(data, { status: res.status });
 }

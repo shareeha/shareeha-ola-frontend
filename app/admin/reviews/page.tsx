@@ -1,5 +1,5 @@
 ﻿"use client";
-import React, { useEffect, useState, useCallback, useMemo } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import toast from "react-hot-toast";
 import { apiFetch } from "../../lib/api";
 
@@ -141,27 +141,26 @@ export default function ReviewsPage() {
   const [saving, setSaving] = useState(false);
   const [commentPopup, setCommentPopup] = useState<string | null>(null);
 
-  // Initial load
+  const [total, setTotal] = useState(0);
+  const [revision, setRevision] = useState(0);
   useEffect(() => {
-    let isMounted = true;
-    apiFetch("/api/admin/reviews/all", { credentials: "include" })
-      .then((r) => r.json())
-      .then((data) => {
-        if (!isMounted) return;
-        if (Array.isArray(data)) setReviews(data);
-        else if (data?.reviews && Array.isArray(data.reviews)) setReviews(data.reviews);
-      })
-      .catch(() => {
-        toast.error("فشل تحميل آراء العملاء");
-      })
-      .finally(() => {
-        if (isMounted) setLoading(false);
-      });
-
-    return () => {
-      isMounted = false;
-    };
-  }, []);
+    const controller = new AbortController();
+    const timer = window.setTimeout(async () => {
+      try {
+        const params = new URLSearchParams({ page: String(page), limit: String(PAGE_SIZE), q: search.trim() });
+        const res = await fetch("/api/admin/reviews/all?" + params, { credentials: "include", signal: controller.signal });
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        if (controller.signal.aborted) return;
+        setReviews(data.reviews);
+        setTotal(data.total);
+        if (page > Math.max(1, data.pages)) setPage(Math.max(1, data.pages));
+      } catch {
+        if (!controller.signal.aborted) toast.error("فشل تحميل آراء العملاء");
+      } finally { if (!controller.signal.aborted) setLoading(false); }
+    }, search ? 300 : 0);
+    return () => { window.clearTimeout(timer); controller.abort(); };
+  }, [page, search, revision]);
 
   // Keyboard navigation & body lock for modals
   useEffect(() => {
@@ -196,7 +195,7 @@ export default function ReviewsPage() {
     setReviews((prev) =>
       prev.map((r) => (r._id === id ? { ...r, approved: nextApproved } : r))
     );
-    toast.success(nextApproved ? "تم إظهاره في الموقع فورياً ✅" : "تم إخفاؤه من الموقع");
+
 
     // 2. Background PATCH request
     try {
@@ -205,6 +204,7 @@ export default function ReviewsPage() {
         credentials: "include",
       });
       if (!res.ok) throw new Error();
+      toast.success(nextApproved ? "تم نشر التقييم" : "تم إخفاء التقييم");
     } catch {
       // Rollback on server failure
       setReviews((prev) =>
@@ -221,7 +221,7 @@ export default function ReviewsPage() {
 
     // Optimistic removal
     setReviews((prev) => prev.filter((r) => r._id !== id));
-    toast.success("تم حذف التعليق ✅");
+
 
     try {
       const res = await apiFetch(`/api/admin/reviews/${id}`, {
@@ -229,6 +229,8 @@ export default function ReviewsPage() {
         credentials: "include",
       });
       if (!res.ok) throw new Error();
+      setRevision(n => n + 1);
+      toast.success("تم حذف التعليق ✅");
     } catch {
       // Rollback on failure
       setReviews(previousReviews);
@@ -267,6 +269,7 @@ export default function ReviewsPage() {
       const updated = await res.json();
       setReviews((prev) => prev.map((r) => (r._id === updated._id ? { ...r, ...updated } : r)));
       setEditReview(null);
+      setRevision(n => n + 1);
       toast.success("تم التعديل ✅");
     } catch {
       toast.error("حدث خطأ أثناء تعديل التعليق");
@@ -290,7 +293,9 @@ export default function ReviewsPage() {
       });
       if (!res.ok) throw new Error();
       const created = await res.json();
-      setReviews((prev) => [created, ...prev]);
+      setPage(1);
+      setRevision(n => n + 1);
+      setReviews((prev) => [created, ...prev].slice(0, PAGE_SIZE));
       setShowAddForm(false);
       setAddForm(emptyForm);
       toast.success("تم إضافة التعليق ✅");
@@ -301,20 +306,9 @@ export default function ReviewsPage() {
     }
   }
 
-  const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    if (!q) return reviews;
-    return reviews.filter(
-      (r) => (r.name ?? "").toLowerCase().includes(q) || (r.comment ?? "").toLowerCase().includes(q)
-    );
-  }, [reviews, search]);
-
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
-  const paginated = useMemo(() => {
-    const start = (currentPage - 1) * PAGE_SIZE;
-    return filtered.slice(start, start + PAGE_SIZE);
-  }, [filtered, currentPage]);
+  const paginated = reviews;
 
   function handleSearch(val: string) {
     setSearch(val);
@@ -409,7 +403,7 @@ export default function ReviewsPage() {
         {/* Pagination */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between px-4 py-3 border-t border-gray-100 gap-3">
           <span className="text-sm text-gray-500 text-center sm:text-right">
-            إظهار {filtered.length === 0 ? 0 : (currentPage - 1) * PAGE_SIZE + 1} إلى {Math.min(currentPage * PAGE_SIZE, filtered.length)} من أصل {filtered.length} مدخل
+            إظهار {total === 0 ? 0 : (currentPage - 1) * PAGE_SIZE + 1} إلى {Math.min(currentPage * PAGE_SIZE, total)} من أصل {total} مدخل
           </span>
           <div className="flex items-center justify-center gap-1 flex-wrap">
             <button onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={currentPage === 1} className="px-3 py-1 text-sm border border-gray-300 rounded hover:bg-gray-50 disabled:opacity-40 text-gray-700 cursor-pointer">السابق</button>

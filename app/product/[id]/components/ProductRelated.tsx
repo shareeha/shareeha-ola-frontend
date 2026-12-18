@@ -42,8 +42,8 @@ export default function ProductRelated({ products }: ProductRelatedProps) {
 
       {/* Grid of Product Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
-        {products.map((p, idx) => (
-          <ProductCard key={p._id} product={p} priority={idx < 2} />
+        {products.map((p) => (
+          <ProductCard key={p._id} product={p} />
         ))}
       </div>
 

@@ -13,9 +13,7 @@ export async function POST(req: NextRequest) {
   );
   const data = await res.json();
   if (res.ok) {
-    try {
-      revalidateProducts(Array.isArray(body.ids) ? body.ids : []);
-    } catch {}
+    revalidateProducts(Array.isArray(body.ids) ? body.ids : []);
   }
   return NextResponse.json(data, { status: res.status });
 }

@@ -8,10 +8,12 @@ const BACKEND =
   process.env.NEXT_PUBLIC_API_URL ||
   "https://aware-truth-production-efe58e05.up.railway.app";
 
+let lastCompany: CompanyData | undefined;
+
 export const getCompany = cache(async (): Promise<CompanyData> => {
   try {
     const r = await fetch(`${BACKEND}/api/admin/company/public`, {
-      next: { revalidate: 86400, tags: ["company"] },
+      next: { revalidate: 2592000, tags: ["company"] },
       signal: AbortSignal.timeout(10000),
     });
     if (r.ok) {
@@ -20,15 +22,17 @@ export const getCompany = cache(async (): Promise<CompanyData> => {
         try {
           const data = JSON.parse(text);
           if (data && typeof data === "object") {
-            return updateCompanyBrand(data as CompanyData);
+            lastCompany = updateCompanyBrand(data as CompanyData);
+            return lastCompany;
           }
         } catch {
           // JSON parsing failed
         }
       }
     }
-    return {};
-  } catch {
-    return {};
-  }
+  } catch { /* Use the last valid public data on this instance. */ }
+  // A transient error must never produce a cached blank footer.
+  const { unstable_noStore } = await import("next/cache");
+  unstable_noStore();
+  return lastCompany ?? {};
 });

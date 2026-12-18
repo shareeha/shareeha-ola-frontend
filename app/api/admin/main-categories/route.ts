@@ -1,6 +1,5 @@
 ﻿import { NextRequest, NextResponse } from "next/server";
-import { revalidatePath, revalidateTag } from "next/cache";
-import { getBackend, forwardCookies } from "../_lib";
+import { getBackend, forwardCookies, revalidateCategories } from "../_lib";
 
 export async function GET(req: NextRequest) {
   const res = await fetch(`${getBackend()}/api/admin/main-categories`, forwardCookies(req, {
@@ -17,14 +16,7 @@ export async function POST(req: NextRequest) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   }));
-  if (res.ok) {
-    try {
-      revalidateTag("categories");
-      revalidateTag("products");
-      revalidatePath("/", "page");
-      revalidatePath("/", "layout");
-    } catch {}
-  }
+  if (res.ok) revalidateCategories();
   const data = await res.json();
   return NextResponse.json(data, { status: res.status });
 }

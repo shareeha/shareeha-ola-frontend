@@ -1,3 +1,4 @@
+import StoreUpdates from "./StoreUpdates";
 import Image from "next/image";
 import Link from "next/link";
 import { 
@@ -391,6 +392,7 @@ export default async function Footer() {
         </div>
 
       </div>
+      <StoreUpdates />
     </footer>
   );
 }

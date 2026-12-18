@@ -23,7 +23,7 @@ export async function GET(request: Request) {
         headers: {
           "Content-Type": "text/csv; charset=utf-8",
           "Content-Disposition": 'inline; filename="tiktok-catalog.csv"',
-          "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=7200",
+          "Cache-Control": "public, max-age=0, must-revalidate",
         },
       });
     }
@@ -33,7 +33,7 @@ export async function GET(request: Request) {
       status: 200,
       headers: {
         "Content-Type": "application/xml; charset=utf-8",
-        "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=7200",
+        "Cache-Control": "public, max-age=0, must-revalidate",
       },
     });
   } catch (error) {

@@ -1,14 +1,4 @@
-"use client";
-
-import { useEffect, useState } from "react";
 import { FaWhatsapp, FaMobileAlt, FaEnvelope } from "react-icons/fa";
-import {
-  BOT_CONTACT_EVENT,
-  isBot2ClientActive,
-  getClientBotContact,
-  BOT_2_DEFAULT_CONTACT,
-  BotContact,
-} from "../lib/botContactClient";
 
 interface FooterContactProps {
   initialWhatsapp?: string;
@@ -21,64 +11,7 @@ export default function FooterContact({
   initialPhone = "",
   initialEmail = "",
 }: FooterContactProps) {
-  const [contact, setContact] = useState<BotContact>({
-    whatsapp: initialWhatsapp,
-    phone: initialPhone,
-    email: initialEmail,
-  });
-
-  useEffect(() => {
-    if (!isBot2ClientActive()) {
-      setContact({
-        whatsapp: initialWhatsapp,
-        phone: initialPhone,
-        email: initialEmail,
-      });
-    }
-  }, [initialWhatsapp, initialPhone, initialEmail]);
-
-  useEffect(() => {
-    if (isBot2ClientActive()) {
-      const saved = getClientBotContact() || BOT_2_DEFAULT_CONTACT;
-      setContact((prev) => ({
-        whatsapp: saved.whatsapp || prev.whatsapp,
-        phone: saved.phone || prev.phone,
-        email: saved.email || prev.email,
-      }));
-    }
-
-    const handleUpdate = (e: Event) => {
-      const custom = e as CustomEvent<{ isBot2: boolean; contact?: BotContact }>;
-      if (custom.detail?.isBot2) {
-        const newContact = custom.detail.contact || BOT_2_DEFAULT_CONTACT;
-        setContact({
-          whatsapp: newContact.whatsapp || BOT_2_DEFAULT_CONTACT.whatsapp,
-          phone: newContact.phone || BOT_2_DEFAULT_CONTACT.phone,
-          email: newContact.email || BOT_2_DEFAULT_CONTACT.email,
-        });
-      }
-    };
-
-    const handleStorage = () => {
-      if (isBot2ClientActive()) {
-        const saved = getClientBotContact() || BOT_2_DEFAULT_CONTACT;
-        setContact((prev) => ({
-          whatsapp: saved.whatsapp || prev.whatsapp,
-          phone: saved.phone || prev.phone,
-          email: saved.email || prev.email,
-        }));
-      }
-    };
-
-    window.addEventListener(BOT_CONTACT_EVENT, handleUpdate);
-    window.addEventListener("storage", handleStorage);
-
-    return () => {
-      window.removeEventListener(BOT_CONTACT_EVENT, handleUpdate);
-      window.removeEventListener("storage", handleStorage);
-    };
-  }, []);
-
+  const contact = { whatsapp: initialWhatsapp, phone: initialPhone, email: initialEmail };
   const cleanWhatsapp = contact.whatsapp ? contact.whatsapp.replace(/\D/g, "") : "";
 
   return (

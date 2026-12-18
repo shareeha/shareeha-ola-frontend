@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { revalidateTag, revalidatePath } from "next/cache";
-import { getBackend, forwardCookies } from "../../_lib";
+import { getBackend, forwardCookies, revalidateReviews } from "../../_lib";
 
 export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -10,13 +9,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   }));
-  try {
-    revalidateTag("reviews");
-    revalidatePath("/", "page");
-    revalidatePath("/", "layout");
-  } catch (err) {
-    console.error("Revalidation error:", err);
-  }
+  if (res.ok) revalidateReviews();
   const data = await res.json();
   return NextResponse.json(data, { status: res.status });
 }
@@ -24,13 +17,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
 export async function DELETE(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const res = await fetch(`${getBackend()}/api/admin/reviews/${id}`, forwardCookies(req, { method: "DELETE" }));
-  try {
-    revalidateTag("reviews");
-    revalidatePath("/", "page");
-    revalidatePath("/", "layout");
-  } catch (err) {
-    console.error("Revalidation error:", err);
-  }
+  if (res.ok) revalidateReviews();
   const data = await res.json();
   return NextResponse.json(data, { status: res.status });
 }

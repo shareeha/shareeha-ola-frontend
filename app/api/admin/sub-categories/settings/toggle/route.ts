@@ -1,5 +1,5 @@
 ﻿import { NextRequest, NextResponse } from "next/server";
-import { getBackend, forwardCookies, revalidateProducts } from "../../../_lib";
+import { getBackend, forwardCookies, revalidateCategories } from "../../../_lib";
 
 export async function PATCH(req: NextRequest) {
   const body = await req.json();
@@ -8,11 +8,7 @@ export async function PATCH(req: NextRequest) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   }));
-  if (res.ok) {
-    try {
-      revalidateProducts();
-    } catch {}
-  }
+  if (res.ok) revalidateCategories();
   const data = await res.json();
   return NextResponse.json(data, { status: res.status });
 }

@@ -7,11 +7,7 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ k
     const res = await fetch(`${getBackend()}/api/admin/company/footer-media/${key}`, forwardCookies(req, { method: "DELETE" }));
     const data = await res.json();
     if (res.ok) {
-      try {
-        revalidateCompany();
-      } catch (err) {
-        console.error("Revalidation error:", err);
-      }
+      revalidateCompany();
     }
     return NextResponse.json(data, { status: res.status });
   } catch {

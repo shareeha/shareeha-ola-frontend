@@ -12,10 +12,38 @@ export function revalidateCompany(): void {
   revalidatePath("/about", "page");
 }
 
-export function revalidateProducts(productId?: string | string[], membershipChanged = true): void {
+// Keep mutations scoped to their consumers. No root layout purge.
+export function revalidateBrands(): void {
+  revalidateTag("brands-settings");
+  revalidateTag("home_sections");
+}
+
+export function revalidateReviews(): void {
+  revalidateTag("reviews");
+}
+
+export function revalidateCategories(): void {
+  revalidateTag("categories");
+  revalidateTag("home_sections");
+}
+
+export function revalidateCategoryProducts(): void {
+  revalidateTag("categories");
+  revalidateProducts();
+}
+
+export function revalidateProducts(productId?: string | string[], membershipChanged = true, scope?: string | null): void {
   const input = Array.isArray(productId) ? productId : productId ? [productId] : [];
   const ids = new Set(input.filter(id => typeof id === "string" && /^[a-f0-9]{24}$/i.test(id)));
+  const affected = new Set(scope?.split(","));
+  if (affected.has("products")) {
+    for (const group of affected) if (group.startsWith("group-")) revalidateTag(group);
+  } else {
+    // Bulk writes and older backend versions may not carry category metadata.
+    revalidateTag("related-categories");
+  }
   for (const tag of ["products", "featured", "home_sections", "category-products", "routers", "sim-cards"]) {
+    if ((tag === "routers" || tag === "featured") && affected.has("products") && !affected.has(tag)) continue;
     revalidateTag(tag);
   }
   if (!ids.size) revalidateTag("product-details");

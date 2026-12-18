@@ -1,46 +1,28 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { useCatalogList } from "../lib/useCatalogList";
-import { useSearchParams } from "next/navigation";
-import Image from "next/image";
+import type { CatalogGrid } from "../lib/catalogGrid";
+import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { IoGridOutline, IoSparkles } from "react-icons/io5";
-import type { Product } from "../components/products/types";
-import { sortProducts } from "../lib/sortProducts";
-import { useProductFilters } from "../(categories)/[slug]/components/useProductFilters";
 import ProductsGrid from "../(categories)/[slug]/components/ProductsGrid";
 
 
 
-export default function AllProductsClient({
-  initialProducts,
-  initialBrand = "",
-}: {
-  initialProducts?: Product[];
-  initialBrand?: string;
-}) {
-  const searchParams = useSearchParams();
-  const brand = searchParams.get("brand") ?? initialBrand;
-
-  const { data, loading } = useCatalogList(brand ? "brand=" + encodeURIComponent(brand) + "&cardOnly=true" : "cardOnly=true", brand === initialBrand ? initialProducts : undefined);
-  const rawProducts = useMemo(() => sortProducts(data, !!brand), [data, brand]);
-  const [page, setPage] = useState(1);
-
-  const { filters, filtered } = useProductFilters(rawProducts);
-
-
-  const [prevFilters, setPrevFilters] = useState(filters);
-  if (prevFilters !== filters) { setPrevFilters(filters); if (page !== 1) setPage(1); }
-
+export default function AllProductsClient({ initial, brand }: { initial: CatalogGrid; brand: string }) {
+  const router = useRouter();
+  const { products: filtered, total, page } = initial;
+  const setPage = (next: number) => {
+    const params = new URLSearchParams({ page: String(next) });
+    if (brand) params.set("brand", brand);
+    router.push("/all-products?" + params);
+  };
+  const loading = false;
   return (
     <main className="min-h-screen bg-white" dir="rtl">
 
       {/* ═══════════════ HERO ═══════════════ */}
       <div className="relative h-[240px] sm:h-[320px] md:h-[380px] overflow-hidden">
-        <div className="absolute inset-0">
-          <Image src="/hero1.webp" alt={brand ? `منتجات ${brand}` : "جميع المنتجات"} fill className="object-cover object-center" priority />
-        </div>
+        <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(ellipse_at_20%_15%,#02d3ff_0%,#005aad_42%,#01226b_80%)]" />
         <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/30 to-black/80" />
 
         <div className="relative z-10 h-full flex flex-col justify-center max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -88,7 +70,7 @@ export default function AllProductsClient({
               className="flex items-center gap-2 w-fit"
             >
               <span className="flex items-center gap-2 bg-white/10 border border-white/20 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-xl backdrop-blur-sm">
-                <span className="text-[#60758E] font-black text-base sm:text-lg">{rawProducts.length}</span>
+                <span className="text-[#60758E] font-black text-base sm:text-lg">{total}</span>
                 منتج متاح
               </span>
             </motion.div>
@@ -122,7 +104,7 @@ export default function AllProductsClient({
               <h2 className="text-sm sm:text-base font-black text-[#01226B] leading-tight">{brand ? `منتجات ${brand}` : "جميع المنتجات"}</h2>
               {!loading && (
                 <p className="text-[11px] text-black/40 flex items-center gap-1.5 mt-0.5">
-                  <span className="font-bold text-[#01226B]">{filtered.length}</span>
+                  <span className="font-bold text-[#01226B]">{total}</span>
                   <span>منتج متاح</span>
                 </p>
               )}
@@ -131,7 +113,7 @@ export default function AllProductsClient({
         </motion.div>
 
         <ProductsGrid
-          products={filtered}
+          products={filtered} total={total}
           loading={loading}
           page={page}
           onPageChange={setPage}

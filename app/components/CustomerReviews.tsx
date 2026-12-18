@@ -39,57 +39,6 @@ const SAUDI_CITIES = [
   "الأحساء"
 ];
 
-const DEFAULT_REVIEWS: Review[] = [
-  {
-    _id: "def-1",
-    name: "سلطان القحطاني",
-    comment: "ما شاء الله سرعة تفعيل خيالية عبر نفاذ، الشريحة اشتغلت 5G بأعلى سرعة بدون أي انقطاع. خدمة عملاء ممتازة وقمة في الاحترام.",
-    rating: 5,
-    city: "الرياض",
-    createdAt: "2026-10-15",
-  },
-  {
-    _id: "def-2",
-    name: "فيصل الحربي",
-    comment: "أفضل متجر تعاملت معه للباقات المفتوحة. التوصيل وصلني في جدة خلال 24 ساعة، وباقة STC ممتازة وسعرها أرخص من السوق بكثير.",
-    rating: 5,
-    city: "جدة",
-    createdAt: "2026-10-18",
-  },
-  {
-    _id: "def-3",
-    name: "عبدالله الغامدي",
-    comment: "التفعيل رسمي وفوري عبر النفاذ الوطني في أقل من 3 دقائق. الباقة لا محدود حقيقي بدون سياسة استخدام عادل، أنصح بالتعامل معهم بشدة.",
-    rating: 5,
-    city: "الدمام",
-    createdAt: "2026-10-21",
-  },
-  {
-    _id: "def-4",
-    name: "محمد الشهري",
-    comment: "خدمة راقية وسريعة جداً. طلبت شريحة موبايلي ووصلت لباب البيت في أبها، والدعم الفني بالواتساب متجاوب وسريع في الرد.",
-    rating: 5,
-    city: "أبها",
-    createdAt: "2026-10-25",
-  },
-  {
-    _id: "def-5",
-    name: "سعود العنزي",
-    comment: "شريحة زين 5G قوية وثابتة جداً للألعاب والتحميل. التوثيق رسمي ومضمون، شكراً الشريحه جوال على المصداقية.",
-    rating: 5,
-    city: "تبوك",
-    createdAt: "2026-10-29",
-  },
-  {
-    _id: "def-6",
-    name: "خالد المطيري",
-    comment: "تجربة ممتازة من الطلب حتى الاستلام. وفرت مبلغ كبير مقارنة بالاشتراكات العادية وسرعة النت ممتازة جداً.",
-    rating: 5,
-    city: "القصيم",
-    createdAt: "2026-11-02",
-  },
-];
-
 function Stars({ 
   rating, 
   interactive = false, 
@@ -122,9 +71,8 @@ function Stars({
 }
 
 export default function CustomerReviews({ initialReviews }: { initialReviews?: Review[] }) {
-  const [reviews, setReviews] = useState<Review[]>(
-    initialReviews && initialReviews.length > 0 ? initialReviews : DEFAULT_REVIEWS
-  );
+  const [retryReviews, setRetryReviews] = useState<Review[]>();
+  const reviews = initialReviews ?? retryReviews ?? [];
   const [showModal, setShowModal] = useState(false);
   const [form, setForm] = useState({ name: "", city: "الرياض", comment: "", rating: 5 });
   const [submitting, setSubmitting] = useState(false);
@@ -139,15 +87,15 @@ export default function CustomerReviews({ initialReviews }: { initialReviews?: R
   // Keep the existing display fallback for an empty list, retry failed reads only.
   useEffect(() => {
     if (initialReviews !== undefined) return;
-    fetch("/api/reviews")
-      .then((r) => r.json())
+    const controller = new AbortController();
+    fetch("/api/reviews", { signal: controller.signal })
+      .then((r) => { if (!r.ok) throw new Error(); return r.json(); })
       .then((data) => {
         const list = Array.isArray(data) ? data : Array.isArray(data?.reviews) ? data.reviews : [];
-        if (list.length > 0) {
-          setReviews(list);
-        }
+        if (!controller.signal.aborted) setRetryReviews(list);
       })
       .catch(() => {});
+    return () => controller.abort();
   }, [initialReviews]);
 
   // Handle screen resize to adjust items per view
@@ -177,10 +125,16 @@ export default function CustomerReviews({ initialReviews }: { initialReviews?: R
   // Auto-slide interval: moves every 3.8 seconds unless hovered/touched
   useEffect(() => {
     if (isHovered || maxIndex <= 0) return;
-    const timer = setInterval(() => {
-      setCurrentIndex((prev) => (prev >= maxIndex ? 0 : prev + 1));
-    }, 3800);
-    return () => clearInterval(timer);
+    let timer: number | undefined;
+    const sync = () => {
+      window.clearInterval(timer);
+      if (!document.hidden) timer = window.setInterval(() => {
+        setCurrentIndex(prev => prev >= maxIndex ? 0 : prev + 1);
+      }, 3800);
+    };
+    sync();
+    document.addEventListener("visibilitychange", sync);
+    return () => { window.clearInterval(timer); document.removeEventListener("visibilitychange", sync); };
   }, [isHovered, maxIndex]);
 
   // Touch Swipe Handlers for Mobile
@@ -233,7 +187,7 @@ export default function CustomerReviews({ initialReviews }: { initialReviews?: R
 
   const avg = reviews.length
     ? Math.round((reviews.reduce((s, r) => s + r.rating, 0) / reviews.length) * 10) / 10
-    : 4.9;
+    : 0;
 
   return (
     <section 
@@ -251,29 +205,31 @@ export default function CustomerReviews({ initialReviews }: { initialReviews?: R
           <div>
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200/80 mb-2.5">
               <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-              <span className="text-xs font-bold text-amber-900">تجارب حقيقية وموثقة</span>
+              <span className="text-xs font-bold text-amber-900">آراء العملاء</span>
             </div>
             <h2 className="text-xl sm:text-2xl lg:text-3xl font-black text-[#01226B]">
               ماذا يقول عملاؤنا عن الشريحه جوال؟
             </h2>
             <p className="text-gray-500 text-xs sm:text-sm mt-1 max-w-xl">
-              نفخر بخدمة آلاف العملاء في جميع أنحاء المملكة بتقييمات استثنائية تؤكد التزامنا بالجودة والسرعة
+              اقرأ آراء العملاء أو شاركنا تجربتك.
             </p>
           </div>
 
           {/* Score card & Add review button */}
           <div className="flex flex-wrap items-center gap-3 self-start lg:self-auto">
-            <div className="flex items-center gap-3 bg-white p-2.5 px-4 rounded-2xl border border-slate-200/80 shadow-xs">
+            {reviews.length > 0 ? <div className="flex items-center gap-3 bg-white p-2.5 px-4 rounded-2xl border border-slate-200/80 shadow-xs">
               <span className="text-2xl sm:text-3xl font-black text-[#01226B] tabular-nums">
                 {avg}
               </span>
               <div>
                 <Stars rating={Math.round(avg)} size={15} />
                 <p className="text-[10px] sm:text-[11px] font-bold text-gray-400 mt-0.5">
-                  استناداً إلى {reviews.length || 150}+ تقييم
+                  استناداً إلى {reviews.length} تقييم
                 </p>
               </div>
-            </div>
+            </div> : <p role="status" className="text-sm text-slate-500">
+              {initialReviews === undefined && !retryReviews ? "تعذر تحميل التقييمات حاليًا" : "لا توجد تقييمات منشورة حاليًا"}
+            </p>}
 
             <button
               type="button"
@@ -295,7 +251,7 @@ export default function CustomerReviews({ initialReviews }: { initialReviews?: R
         )}
 
         {/* Moving Side-by-Side Reviews Track */}
-        <div 
+        {totalReviews > 0 && <div
           className="relative w-full"
           onMouseEnter={() => setIsHovered(true)}
           onMouseLeave={() => setIsHovered(false)}
@@ -312,7 +268,10 @@ export default function CustomerReviews({ initialReviews }: { initialReviews?: R
               }}
             >
               {reviews.map((r, idx) => {
-                const city = r.city || SAUDI_CITIES[idx % SAUDI_CITIES.length];
+                if (idx < currentIndex - 1 || idx > currentIndex + itemsPerView) {
+                  return <div key={r._id || idx} aria-hidden="true" className="shrink-0" style={{ width: `${100 / itemsPerView}%` }} />;
+                }
+                const city = r.city || "";
                 return (
                   <div
                     key={r._id || idx}
@@ -370,7 +329,7 @@ export default function CustomerReviews({ initialReviews }: { initialReviews?: R
           </div>
 
           {/* Navigation Controls & Dot Indicators */}
-          <div className="flex items-center justify-between mt-5 sm:mt-7 px-1">
+          {maxIndex > 0 && <div className="flex items-center justify-between mt-5 sm:mt-7 px-1">
             
             {/* Slide Position Counter */}
             <span className="text-xs text-gray-400 font-medium">
@@ -379,7 +338,7 @@ export default function CustomerReviews({ initialReviews }: { initialReviews?: R
 
             {/* Clickable Dots */}
             <div className="flex items-center gap-1.5">
-              {Array.from({ length: maxIndex + 1 }).map((_, i) => (
+              {Array.from({ length: Math.min(7, maxIndex + 1) }, (_, n) => Math.max(0, Math.min(currentIndex - 3, maxIndex - 6)) + n).map((i) => (
                 <button
                   key={i}
                   type="button"
@@ -413,9 +372,9 @@ export default function CustomerReviews({ initialReviews }: { initialReviews?: R
               </button>
             </div>
 
-          </div>
+          </div>}
 
-        </div>
+        </div>}
 
       </div>
 

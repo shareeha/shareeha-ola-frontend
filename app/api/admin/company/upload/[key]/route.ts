@@ -10,11 +10,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ key
   }));
   const data = await res.json();
   if (res.ok) {
-    try {
-      revalidateCompany();
-    } catch (err) {
-      console.error("Revalidation error:", err);
-    }
+    revalidateCompany();
   }
   return NextResponse.json(data, { status: res.status });
 }

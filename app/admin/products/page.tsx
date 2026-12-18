@@ -106,7 +106,7 @@ function ProductsContent() {
 
   const searchParams = useSearchParams();
   const router = useRouter();
-  const [currentPage, setCurrentPage] = useState(() => Number(searchParams.get("page")) || 1);
+  const [currentPage, setCurrentPage] = useState(() => Math.max(1, parseInt(searchParams.get("page") || "", 10) || 1));
   const PAGE_SIZE = 10;
 
   function goToPage(page: number) {
@@ -118,7 +118,15 @@ function ProductsContent() {
 
   const abortRef = useRef<AbortController | null>(null);
 
-  // Fetch products (single lightweight request)
+  const [summary, setSummary] = useState({
+    total: 0, matched: 0, unavailable: 0, categories: [] as { _id: string; count: number }[],
+  });
+  const [revision, setRevision] = useState(0);
+  const [term, setTerm] = useState("");
+  useEffect(() => {
+    const timer = window.setTimeout(() => setTerm(search.trim()), 300);
+    return () => window.clearTimeout(timer);
+  }, [search]);
   const fetchProducts = useCallback(async () => {
     if (abortRef.current) abortRef.current.abort();
     const controller = new AbortController();
@@ -126,10 +134,17 @@ function ProductsContent() {
     setLoading(true);
     setFetchError("");
     try {
-      const res = await fetch("/api/admin/products", { credentials: "include", signal: controller.signal });
+      const query = new URLSearchParams({ page: String(currentPage), stock: stockFilter, sort: sortBy, q: term });
+      if (selectedCat) query.set("category", selectedCat);
+      const res = await fetch("/api/admin/products?" + query, { credentials: "include", signal: controller.signal });
       if (!res.ok) throw new Error("فشل تحميل قائمة المنتجات");
       const data = await res.json();
-      if (!controller.signal.aborted) setProducts(Array.isArray(data) ? data : []);
+      if (controller.signal.aborted) return;
+      if (!Array.isArray(data?.products)) throw new Error("تعذر قراءة صفحة المنتجات");
+      setProducts(data.products);
+      setSummary({ total: data.total, matched: data.matched, unavailable: data.unavailable, categories: data.categories });
+      const lastPage = Math.max(1, Math.ceil(data.matched / PAGE_SIZE));
+      if (currentPage > lastPage) setCurrentPage(lastPage);
     } catch (err: unknown) {
       if (err instanceof Error && err.name === "AbortError") return;
       const msg = err instanceof Error ? err.message : "خطأ أثناء الاتصال بالخادم";
@@ -138,7 +153,7 @@ function ProductsContent() {
     } finally {
       if (abortRef.current === controller) setLoading(false);
     }
-  }, []);
+  }, [currentPage, stockFilter, sortBy, selectedCat, term]);
 
   useEffect(() => {
     let dirty = true;
@@ -166,7 +181,7 @@ function ProductsContent() {
       window.removeEventListener("storage", changed);
       document.removeEventListener("visibilitychange", reload);
     };
-  }, [fetchProducts]);
+  }, [fetchProducts, revision]);
 
   // Keyboard navigation & body scroll lock for modals
   useEffect(() => {
@@ -217,6 +232,7 @@ function ProductsContent() {
       }
 
       notifyCatalogUpdated(product._id);
+      setRevision(n => n + 1);
       toast.success(
         newStock ? `أصبح "${product.name}" متوفراً ✅` : `تم تعيين "${product.name}" كغير متوفر`
       );
@@ -264,6 +280,7 @@ function ProductsContent() {
       );
       setQuickPriceEdit(null);
       notifyCatalogUpdated(product._id);
+      setRevision(n => n + 1);
       toast.success(`تم تحديث سعر "${product.name}" بنجاح 💰`);
     } catch {
       toast.error("فشل تحديث السعر، حاول مجدداً");
@@ -305,17 +322,9 @@ function ProductsContent() {
       });
       setConfirmDelete(null);
       notifyCatalogUpdated();
+      setRevision(n => n + 1);
       toast.success(`تم حذف "${name}" بنجاح ✅`);
 
-      // Adjust page if current page became empty
-      const remainingFiltered = updated.filter((p) => {
-        const productCat = (p.subCategory || p.category || "").trim();
-        return !selectedCat || productCat === selectedCat || p.category === selectedCat;
-      });
-      const newTotalPages = Math.ceil(remainingFiltered.length / PAGE_SIZE) || 1;
-      if (currentPage > newTotalPages) {
-        setCurrentPage(newTotalPages);
-      }
     } catch {
       toast.error("تعذر الاتصال بالخادم، لم يتم الحذف");
     } finally {
@@ -345,6 +354,7 @@ function ProductsContent() {
       if (!res.ok) throw new Error();
 
       notifyCatalogUpdated();
+      setRevision(n => n + 1);
       toast.success(
         inStock
           ? `تم تعيين ${ids.length} صنف كمتوفر بنجاح ✅`
@@ -380,6 +390,7 @@ function ProductsContent() {
       setSelectedIds(new Set());
       setConfirmBulkDelete(false);
       notifyCatalogUpdated();
+      setRevision(n => n + 1);
       toast.success(`تم حذف ${count} صنف بنجاح ✅`);
     } catch {
       toast.error("فشل الحذف الجماعي للأصناف");
@@ -388,70 +399,20 @@ function ProductsContent() {
     }
   }
 
-  // 1-Click Client-side CSV Export (Zero backend load)
-  function exportToCSV() {
-    if (filtered.length === 0) return toast.error("لا توجد منتجات لتصديرها");
-
-    const headers = [
-      "الاسم",
-      "الفئة (الموديل)",
-      "القسم العام",
-      "الماركة",
-      "السعر الأساسي",
-      "سعر البيع",
-      "حالة التوفر",
-    ];
-
-    const rows = filtered.map((p) => [
-      `"${(p.name || "").replace(/"/g, '""')}"`,
-      `"${formatCategoryLabel(p.subCategory || p.category)}"`,
-      `"${formatCategoryLabel(p.category)}"`,
-      `"${(p.brand || "").replace(/"/g, '""')}"`,
-      p.originalPrice || 0,
-      p.salePrice || "",
-      p.inStock !== false ? "متوفر" : "نفد من المخزون",
-    ]);
-
-    // UTF-8 BOM for Arabic support in Excel
-    const csvContent =
-      "\uFEFF" + [headers.join(","), ...rows.map((r) => r.join(","))].join("\r\n");
-
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `products_export_${new Date().toISOString().split("T")[0]}.csv`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-    toast.success("تم تصدير ملف الإكسيل بنجاح 📊");
-  }
-
-  // Category Tabs derived in memory
-  const categoryPills = useMemo(() => {
-    const map = new Map<string, { rawKey: string; label: string; count: number }>();
-
-    products.forEach((p) => {
-      const rawKey = (p.subCategory || p.category || "غير مصنف").trim();
-      const label = formatCategoryLabel(rawKey);
-
-      if (!map.has(rawKey)) {
-        map.set(rawKey, { rawKey, label, count: 0 });
-      }
-      map.get(rawKey)!.count += 1;
-    });
-
-    return Array.from(map.values()).sort((a, b) => b.count - a.count);
-  }, [products]);
-
-  // Filtering & Sorting
-  const filtered = useMemo(() => {
+  // Export the entire filtered selection only on explicit request.
+  async function exportToCSV() {
+    let all: Product[];
+    try {
+      const response = await fetch("/api/admin/products", { cache: "no-store", credentials: "include" });
+      if (!response.ok) throw new Error();
+      all = await response.json();
+      if (!Array.isArray(all)) throw new Error();
+    } catch { toast.error("تعذر تحميل بيانات التصدير"); return; }
     const normQuery = normalizeSearchText(search);
 
-    const result = products.filter((p) => {
+    const result = all.filter((p) => {
       // Category filter
-      const rawCat = (p.subCategory || p.category || "").trim();
+      const rawCat = (p.subCategory || p.category || "").trim() || "غير مصنف";
       const matchCat =
         !selectedCat ||
         rawCat === selectedCat ||
@@ -496,14 +457,50 @@ function ProductsContent() {
       return 0; // Default: Keep creation order
     });
 
-    return result;
-  }, [products, selectedCat, stockFilter, sortBy, search]);
+    const filtered = result;
+    if (filtered.length === 0) return toast.error("لا توجد منتجات لتصديرها");
 
-  const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
-  const paginated = useMemo(() => {
-    const start = (currentPage - 1) * PAGE_SIZE;
-    return filtered.slice(start, start + PAGE_SIZE);
-  }, [filtered, currentPage]);
+    const headers = [
+      "الاسم",
+      "الفئة (الموديل)",
+      "القسم العام",
+      "الماركة",
+      "السعر الأساسي",
+      "سعر البيع",
+      "حالة التوفر",
+    ];
+
+    const rows = filtered.map((p) => [
+      `"${(p.name || "").replace(/"/g, '""')}"`,
+      `"${formatCategoryLabel(p.subCategory || p.category)}"`,
+      `"${formatCategoryLabel(p.category)}"`,
+      `"${(p.brand || "").replace(/"/g, '""')}"`,
+      p.originalPrice || 0,
+      p.salePrice || "",
+      p.inStock !== false ? "متوفر" : "نفد من المخزون",
+    ]);
+
+    // UTF-8 BOM for Arabic support in Excel
+    const csvContent =
+      "\uFEFF" + [headers.join(","), ...rows.map((r) => r.join(","))].join("\r\n");
+
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `products_export_${new Date().toISOString().split("T")[0]}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    toast.success("تم تصدير ملف الإكسيل بنجاح 📊");
+  }
+
+  const categoryPills = summary.categories.map(({ _id, count }) => ({
+    rawKey: _id, label: formatCategoryLabel(_id), count,
+  }));
+  const totalPages = Math.ceil(summary.matched / PAGE_SIZE);
+  const paginated = products;
 
   // Bulk Selection Handlers
   const isAllPaginatedSelected = useMemo(() => {
@@ -537,8 +534,8 @@ function ProductsContent() {
   }
 
   // Statistics summaries
-  const inStockCount = useMemo(() => products.filter((p) => p.inStock !== false).length, [products]);
-  const outOfStockCount = useMemo(() => products.filter((p) => p.inStock === false).length, [products]);
+  const inStockCount = summary.total - summary.unavailable;
+  const outOfStockCount = summary.unavailable;
 
   return (
     <div className="space-y-6 pb-20" dir="rtl">
@@ -548,7 +545,7 @@ function ProductsContent() {
           <div className="flex items-center gap-2.5">
             <h1 className="text-xl sm:text-2xl font-bold text-gray-900">الأصناف والمنتجات</h1>
             <span className="bg-purple-100 text-purple-700 text-xs font-bold px-2.5 py-0.5 rounded-full">
-              {products.length} صنف
+              {summary.total} صنف
             </span>
           </div>
           <p className="text-xs sm:text-sm text-gray-500 mt-1">
@@ -581,16 +578,16 @@ function ProductsContent() {
       {/* Mini Stats Bar */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div
-          onClick={() => { setStockFilter("all"); setSelectedCat(null); }}
+          onClick={() => { setCurrentPage(1); setStockFilter("all"); setSelectedCat(null); }}
           className={`bg-white border rounded-xl p-3 shadow-2xs cursor-pointer transition ${
             stockFilter === "all" && !selectedCat ? "border-purple-300 ring-2 ring-purple-100" : "border-gray-100 hover:border-gray-200"
           }`}
         >
           <span className="text-[11px] text-gray-400 font-medium block">إجمالي الأصناف</span>
-          <span className="text-lg font-bold text-gray-800">{products.length}</span>
+          <span className="text-lg font-bold text-gray-800">{summary.total}</span>
         </div>
         <div
-          onClick={() => setStockFilter(stockFilter === "inStock" ? "all" : "inStock")}
+          onClick={() => { setCurrentPage(1); setStockFilter(stockFilter === "inStock" ? "all" : "inStock"); }}
           className={`bg-white border rounded-xl p-3 shadow-2xs cursor-pointer transition ${
             stockFilter === "inStock" ? "border-emerald-300 ring-2 ring-emerald-100" : "border-gray-100 hover:border-gray-200"
           }`}
@@ -599,7 +596,7 @@ function ProductsContent() {
           <span className="text-lg font-bold text-emerald-700">{inStockCount}</span>
         </div>
         <div
-          onClick={() => setStockFilter(stockFilter === "outOfStock" ? "all" : "outOfStock")}
+          onClick={() => { setCurrentPage(1); setStockFilter(stockFilter === "outOfStock" ? "all" : "outOfStock"); }}
           className={`bg-white border rounded-xl p-3 shadow-2xs cursor-pointer transition ${
             stockFilter === "outOfStock" ? "border-rose-300 ring-2 ring-rose-100" : "border-gray-100 hover:border-gray-200"
           }`}
@@ -629,7 +626,7 @@ function ProductsContent() {
           >
             <Layers size={13} />
             <span>الكل</span>
-            <span className="opacity-80 text-[11px]">({products.length})</span>
+            <span className="opacity-80 text-[11px]">({summary.total})</span>
           </button>
 
           {categoryPills.map((cat) => (
@@ -1050,9 +1047,9 @@ function ProductsContent() {
             عرض{" "}
             <strong className="text-gray-800">
               {(currentPage - 1) * PAGE_SIZE + 1} -{" "}
-              {Math.min(currentPage * PAGE_SIZE, filtered.length)}
+              {Math.min(currentPage * PAGE_SIZE, summary.matched)}
             </strong>{" "}
-            من أصل <strong className="text-gray-800">{filtered.length}</strong> صنف
+            من أصل <strong className="text-gray-800">{summary.matched}</strong> صنف
           </p>
 
           <div className="flex items-center gap-1.5 flex-wrap">

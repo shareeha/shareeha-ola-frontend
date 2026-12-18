@@ -1,6 +1,5 @@
 ﻿import { NextRequest, NextResponse } from "next/server";
-import { revalidatePath, revalidateTag } from "next/cache";
-import { getBackend, forwardCookies } from "../../../_lib";
+import { getBackend, forwardCookies, revalidateBrands } from "../../../_lib";
 
 export async function PATCH(req: NextRequest) {
   const body = await req.json();
@@ -9,11 +8,7 @@ export async function PATCH(req: NextRequest) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   }));
-  revalidateTag("brands-settings");
-  revalidateTag("home_sections");
-  revalidateTag("products");
-  revalidatePath("/", "page");
-  revalidatePath("/", "layout");
+  if (res.ok) revalidateBrands();
   const data = await res.json();
   return NextResponse.json(data, { status: res.status });
 }

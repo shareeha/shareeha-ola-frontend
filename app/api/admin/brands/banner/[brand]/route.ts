@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { revalidatePath, revalidateTag } from "next/cache";
-import { getBackend, forwardCookies } from "../../../_lib";
+import { getBackend, forwardCookies, revalidateBrands } from "../../../_lib";
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ brand: string }> }) {
   const { brand } = await params;
@@ -9,11 +8,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ bra
     `${getBackend()}/api/admin/brands/banner/${encodeURIComponent(brand)}`,
     forwardCookies(req, { method: "POST", body: formData })
   );
-  revalidateTag("brands-settings");
-  revalidateTag("home_sections");
-  revalidateTag("products");
-  revalidatePath("/", "page");
-  revalidatePath("/", "layout");
+  if (res.ok) revalidateBrands();
   const data = await res.json();
   return NextResponse.json(data, { status: res.status });
 }
@@ -25,11 +20,7 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ b
     `${getBackend()}/api/admin/brands/banner/${encodeURIComponent(brand)}`,
     forwardCookies(req, { method: "DELETE", body, headers: { "Content-Type": "application/json" } })
   );
-  revalidateTag("brands-settings");
-  revalidateTag("home_sections");
-  revalidateTag("products");
-  revalidatePath("/", "page");
-  revalidatePath("/", "layout");
+  if (res.ok) revalidateBrands();
   const data = await res.json();
   return NextResponse.json(data, { status: res.status });
 }

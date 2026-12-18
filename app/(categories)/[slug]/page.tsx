@@ -1,4 +1,3 @@
-import StoreUpdates from "../../components/StoreUpdates";
 import type { Metadata } from "next";
 import { slugConfigs } from "../../lib/categoryConfig";
 import { sortProducts } from "../../lib/sortProducts";
@@ -14,7 +13,7 @@ const BACKEND =
   "https://aware-truth-production-efe58e05.up.railway.app";
 
 export const dynamicParams = true;
-export const revalidate = 86400;
+export const revalidate = 604800;
 
 export function generateStaticParams() {
   return Object.keys(slugConfigs).map((slug) => ({ slug }));
@@ -54,8 +53,8 @@ async function getCategoryProducts(slug: string): Promise<Product[] | undefined>
     const query = brand
       ? `?brand=${encodeURIComponent(brand)}&cardOnly=true`
       : "?cardOnly=true";
-    const res = await fetch(`${BACKEND}/api/products${query}`, {
-      next: { revalidate: 86400, tags: ["category-products", `category-${slug}`] },
+    const res = await fetch(`${BACKEND}/api/products${query}&fresh=1`, {
+      next: { revalidate: 604800, tags: ["category-products", `category-${slug}`] },
       signal: AbortSignal.timeout(4000),
     });
     if (!res.ok) return undefined;
@@ -170,7 +169,6 @@ export default async function CategorySlugPage({
 
   return (
     <>
-      <StoreUpdates />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}

@@ -1,5 +1,5 @@
 ﻿import { NextRequest, NextResponse } from "next/server";
-import { getBackend, forwardCookies, revalidateProducts } from "../../_lib";
+import { getBackend, forwardCookies, revalidateBrands } from "../../_lib";
 
 export async function GET(req: NextRequest) {
   const res = await fetch(`${getBackend()}/api/admin/brands/max`, forwardCookies(req, { cache: "no-store" }));
@@ -14,11 +14,7 @@ export async function PATCH(req: NextRequest) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   }));
-  if (res.ok) {
-    try {
-      revalidateProducts();
-    } catch {}
-  }
+  if (res.ok) revalidateBrands();
   const data = await res.json();
   return NextResponse.json(data, { status: res.status });
 }

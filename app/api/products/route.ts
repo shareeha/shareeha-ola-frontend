@@ -1,7 +1,6 @@
 ﻿import { NextRequest, NextResponse } from "next/server";
 import { getBackend } from "../admin/_lib";
 
-const FALLBACK_BACKEND = "https://aware-truth-production-efe58e05.up.railway.app";
 
 export async function GET(req: NextRequest) {
   const { searchParams } = req.nextUrl;
@@ -13,6 +12,14 @@ export async function GET(req: NextRequest) {
   const fields = searchParams.get("fields") || "";
   const sort = searchParams.get("sort") || "";
   const params = new URLSearchParams();
+  if (searchParams.get("view") === "grid") {
+    params.set("view", "grid");
+    params.set("page", String(Math.min(100000, Math.max(1, parseInt(searchParams.get("page") || "", 10) || 1))));
+  }
+  if (searchParams.get("view") === "search") {
+    params.set("view", "search");
+    params.set("offset", String(Math.max(0, parseInt(searchParams.get("offset") || "", 10) || 0)));
+  }
   if (q) params.set("q", q);
   if (brand) params.set("brand", brand);
   if (category) params.set("category", category);
@@ -21,36 +28,22 @@ export async function GET(req: NextRequest) {
   if (fields) params.set("fields", fields);
   if (sort) params.set("sort", sort);
 
-  const primaryUrl = `${getBackend()}/api/products?${params.toString()}`;
+  const primaryUrl = `${getBackend()}/api/products?${params.toString()}&fresh=1`;
   const fresh = Boolean(q) || searchParams.get("fresh") === "1" || params.toString().length > 320;
   const fetchInit: RequestInit = fresh
     ? { method: "GET", cache: "no-store" }
-    : { method: "GET", next: { revalidate: 300, tags: ["products"] } };
+    : { method: "GET", next: { revalidate: 604800, tags: category === "routers" ? ["routers"] : ["products"] } };
   const timeout = AbortSignal.timeout(12000);
   fetchInit.signal = fresh && req.signal && AbortSignal.any
     ? AbortSignal.any([req.signal, timeout])
     : timeout;
   fetchInit.headers = { "X-Catalog-Stream": "1" };
-  const urls = [primaryUrl];
-  if (getBackend() !== FALLBACK_BACKEND) {
-    urls.push(FALLBACK_BACKEND + "/api/products?" + params);
-  }
-
-  let res: Response | null = null;
-  for (const url of urls) {
-    if (fetchInit.signal.aborted) break;
-    try {
-      res = await fetch(url, fetchInit);
-      if (res.ok) break;
-      await res.body?.cancel().catch(() => {});
-    } catch {
-      // Retry only the configured fallback within the original deadline.
-    }
-  }
-
+  // Do not mix another deployment's catalog into this store's cache.
+  const res = await fetch(primaryUrl, fetchInit).catch(() => null);
   if (!res?.ok) {
-    return NextResponse.json([], {
-      status: fresh ? 502 : 200,
+    await res?.body?.cancel().catch(() => {});
+    return NextResponse.json({ error: "Catalog unavailable" }, {
+      status: 502,
       headers: { "Cache-Control": "no-store" },
     });
   }

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { cache } from "react";
 import { notFound } from "next/navigation";
-import StoreUpdates from "../../components/StoreUpdates";
 import LiveProduct from "./LiveProduct";
 import { getCompany } from "../../lib/getCompany";
 import type { Product } from "../../components/products/types";
@@ -13,7 +12,7 @@ const BACKEND =
 const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL || "https://www.shareehapro.com";
 
-export const revalidate = 86400;
+export const revalidate = 604800;
 export const dynamicParams = true;
 
 // Build a detail page only when a visitor requests it.
@@ -25,8 +24,8 @@ const getProduct = cache(async (id: string) => {
   if (!/^[a-f0-9]{24}$/i.test(id)) return null;
   const backend = BACKEND.replace(/\/$/, "");
   if (!backend) throw new Error("Store service unavailable");
-  const response = await fetch(`${backend}/api/products/${id}`, {
-    next: { revalidate: 3600, tags: ["product-details", `product_${id.toLowerCase()}`] },
+  const response = await fetch(`${backend}/api/products/${id}?fresh=1`, {
+    next: { revalidate: 604800, tags: ["product-details", `product_${id.toLowerCase()}`] },
     signal: AbortSignal.timeout(12000),
   });
   if (response.status === 404) return null;
@@ -40,35 +39,25 @@ const getProduct = cache(async (id: string) => {
 async function getRelatedProducts(category?: string, brand?: string, currentId?: string): Promise<Product[]> {
   const backend = BACKEND.replace(/\/$/, "");
   if (!backend) return [];
-  const group = new URLSearchParams({ limit: "6", fields: "_id" });
+  const group = new URLSearchParams({ limit: "6", cardOnly: "true", fresh: "1" });
   if (category) group.set("category", category);
   else if (brand) group.set("brand", brand);
   const select = async (params: URLSearchParams) => {
-    const response = await fetch(`${backend}/api/products?${params}`, {
-      next: { revalidate: 3600, tags: ["related-selection"] },
-      signal: AbortSignal.timeout(10000),
+    const category = params.get("category");
+    const tags = category ? ["related-categories", "group-" + encodeURIComponent(category).slice(0, 180)] : ["products"];
+    const response = await fetch(backend + "/api/products?" + params, {
+      next: { revalidate: 604800, tags },
+      signal: AbortSignal.timeout(4000),
     });
-    if (!response.ok) return [];
-    const data = await response.json();
-    const rows: { _id: string }[] = Array.isArray(data) ? data : data?.products ?? [];
-    return rows.map(row => row._id).filter(id => /^[a-f0-9]{24}$/i.test(id));
-  };
-  try {
-    let ids = await select(group);
-    if ((category || brand) && ids.filter(id => id !== currentId).length < 2) {
-      ids = await select(new URLSearchParams({ limit: "6", fields: "_id" }));
-    }
-    if (!ids.length) return [];
-    const response = await fetch(`${backend}/api/products/by-ids?cardOnly=true&ids=${encodeURIComponent(ids.join(","))}`, {
-      next: { revalidate: 3600, tags: ["product-details", ...ids.map(id => "product_" + id.toLowerCase())] },
-      signal: AbortSignal.timeout(10000),
-    });
-    if (!response.ok) return [];
+    if (!response.ok) throw new Error("Related products unavailable");
     const rows: Product[] = await response.json();
     return rows.filter(row => row._id !== currentId).slice(0, 4);
-  } catch {
-    return [];
-  }
+  };
+  try {
+    const rows = await select(group);
+    if (rows.length >= 2 || (!category && !brand)) return rows;
+    return await select(new URLSearchParams({ limit: "6", cardOnly: "true", fresh: "1" }));
+  } catch { return []; }
 }
 
 export async function generateMetadata({
@@ -93,8 +82,8 @@ export async function generateMetadata({
   if (product.brand) parts.push(product.brand);
   if (product.storage) parts.push(product.storage);
   if (product.color) parts.push(product.color);
-  if (product.salePrice || product.price) {
-    parts.push(`${product.salePrice || product.price} ريال`);
+  if (product.salePrice || product.originalPrice || product.price) {
+    parts.push(`${product.salePrice || product.originalPrice || product.price} ريال`);
   }
 
   const description = product.description
@@ -165,7 +154,7 @@ export default async function ProductPage({
   );
 
   const siteName = company.nameAr || "الشريحه جوال";
-  const price = product?.salePrice || product?.price || 0;
+  const price = product?.salePrice || product?.originalPrice || product?.price || 0;
   const rawImg = product?.images?.[0] || product?.image || "";
   const imageUrl = rawImg
     ? rawImg.startsWith("http")
@@ -315,7 +304,6 @@ export default async function ProductPage({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
         />
       )}
-      <StoreUpdates />
       <LiveProduct
         id={id}
         initialProduct={product}

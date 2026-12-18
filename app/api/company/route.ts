@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export async function GET(req: NextRequest) {
   try {
     const res = await fetch(`${getBackend()}/api/admin/company/public`, {
-      next: { revalidate: 86400, tags: ["company"] },
+      next: { revalidate: 2592000, tags: ["company"] },
       signal: AbortSignal.timeout(15000),
     });
     if (!res.ok) return NextResponse.json({}, { status: res.status });

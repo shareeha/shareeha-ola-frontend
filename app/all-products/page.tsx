@@ -1,8 +1,5 @@
-﻿import StoreUpdates from "../components/StoreUpdates";
-import { Suspense } from "react";
+import { getCatalogGrid } from "../lib/catalogGrid";
 import AllProductsClient from "./AllProductsClient";
-import type { Product } from "../components/products/types";
-import { sortProducts } from "../lib/sortProducts";
 import type { Metadata } from "next";
 
 const SITE_URL =
@@ -27,33 +24,16 @@ export const metadata: Metadata = {
   },
 };
 
-export const revalidate = 86400;
+export const revalidate = 604800;
 
-async function getAllProducts(): Promise<Product[] | undefined> {
-  const BACKEND =
-    process.env.BACKEND_URL ||
-    process.env.NEXT_PUBLIC_API_URL ||
-    "https://aware-truth-production-efe58e05.up.railway.app";
-  try {
-    const res = await fetch(`${BACKEND}/api/products?cardOnly=true`, {
-      next: { revalidate: 86400, tags: ["products"] },
-      signal: AbortSignal.timeout(4000),
-    });
-    if (!res.ok) return undefined;
-    const data = await res.json();
-    return Array.isArray(data)
-      ? data
-      : Array.isArray(data?.products)
-      ? data.products
-      : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
-export default async function AllProductsPage() {
-  const rawProducts = await getAllProducts();
-  const products = sortProducts(rawProducts ?? [], false);
+export default async function AllProductsPage({ searchParams }: {
+  searchParams: Promise<{ brand?: string; page?: string }>;
+}) {
+  const params = await searchParams;
+  const brand = typeof params.brand === "string" ? params.brand.trim().slice(0, 160) : "";
+  const page = Math.min(100000, Math.max(1, parseInt(params.page || "", 10) || 1));
+  const grid = await getCatalogGrid({ brand }, page);
+  const { products } = grid;
 
   const breadcrumbJsonLd = {
     "@context": "https://schema.org",
@@ -79,10 +59,10 @@ export default async function AllProductsPage() {
     "@type": "ItemList",
     name: "جميع المنتجات والشرائح",
     description: "تصفح كافة شرائح الاتصال وأجهزة الراوتر والإنترنت المتاحة في الشريحه جوال",
-    numberOfItems: products.length,
+    numberOfItems: grid.total,
     itemListElement: products.slice(0, 30).map((p, idx) => ({
       "@type": "ListItem",
-      position: idx + 1,
+      position: (grid.page - 1) * 12 + idx + 1,
       name: p.name,
       url: `${SITE_URL}/product/${p._id}`,
     })),
@@ -90,7 +70,6 @@ export default async function AllProductsPage() {
 
   return (
     <>
-      <StoreUpdates />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
@@ -99,9 +78,7 @@ export default async function AllProductsPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListJsonLd) }}
       />
-      <Suspense>
-        <AllProductsClient initialProducts={rawProducts ? products : undefined} />
-      </Suspense>
+      <AllProductsClient initial={grid} brand={brand} />
     </>
   );
 }

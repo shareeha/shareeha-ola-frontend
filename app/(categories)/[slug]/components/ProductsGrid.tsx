@@ -10,6 +10,7 @@ const ITEMS_PER_PAGE = 12;
 
 interface Props {
   products: Product[];
+  total?: number;
   loading: boolean;
   page: number;
   onPageChange: (p: number) => void;
@@ -29,9 +30,9 @@ function SkeletonCard() {
   );
 }
 
-export default function ProductsGrid({ products, loading, page, onPageChange, emoji = "📦" }: Props) {
-  const totalPages = Math.ceil(products.length / ITEMS_PER_PAGE);
-  const paginated = products.slice((page - 1) * ITEMS_PER_PAGE, page * ITEMS_PER_PAGE);
+export default function ProductsGrid({ products, total, loading, page, onPageChange, emoji = "📦" }: Props) {
+  const totalPages = Math.ceil((total ?? products.length) / ITEMS_PER_PAGE);
+  const paginated = total !== undefined ? products : products.slice((page - 1) * ITEMS_PER_PAGE, page * ITEMS_PER_PAGE);
 
   const goTo = (p: number) => {
     onPageChange(p);
@@ -104,17 +105,17 @@ export default function ProductsGrid({ products, loading, page, onPageChange, em
           <button
             onClick={() => goTo(Math.max(1, page - 1))}
             disabled={page === 1}
-            className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold transition-all disabled:opacity-30 bg-[#DCEFE8] border border-[#47A557]/20 text-[#47A557] hover:bg-[#47A557] hover:text-white"
+            className="flex items-center gap-1.5 px-2 sm:px-4 py-2.5 rounded-xl text-xs font-bold transition-all disabled:opacity-30 bg-[#DCEFE8] border border-[#47A557]/20 text-[#47A557] hover:bg-[#47A557] hover:text-white"
           >
             <IoArrowForward size={13} />
             السابق
           </button>
 
-          {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => (
+          {Array.from({ length: Math.min(5, totalPages) }, (_, i) => Math.max(1, Math.min(page - 2, totalPages - 4)) + i).map((n) => (
             <button
               key={n}
               onClick={() => goTo(n)}
-              className={`w-10 h-10 rounded-xl text-xs font-black transition-all ${
+              className={`w-7 sm:w-10 h-10 rounded-xl text-xs font-black transition-all ${
                 page === n
                   ? "bg-[#47A557] text-white shadow-md shadow-[#47A557]/30 scale-110"
                   : "bg-gray-50 border border-gray-200 text-gray-600 hover:border-[#47A557]/40 hover:text-[#47A557]"
@@ -127,7 +128,7 @@ export default function ProductsGrid({ products, loading, page, onPageChange, em
           <button
             onClick={() => goTo(Math.min(totalPages, page + 1))}
             disabled={page === totalPages}
-            className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold transition-all disabled:opacity-30 bg-[#DCEFE8] border border-[#47A557]/20 text-[#47A557] hover:bg-[#47A557] hover:text-white"
+            className="flex items-center gap-1.5 px-2 sm:px-4 py-2.5 rounded-xl text-xs font-bold transition-all disabled:opacity-30 bg-[#DCEFE8] border border-[#47A557]/20 text-[#47A557] hover:bg-[#47A557] hover:text-white"
           >
             التالي
             <IoArrowBack size={13} />

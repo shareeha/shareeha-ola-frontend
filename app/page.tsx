@@ -16,12 +16,12 @@ const BACKEND =
 const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL || "https://alshariihaaloula.com";
 
-export const revalidate = 86400;
+export const revalidate = 604800;
 
 async function getReviews(): Promise<Review[] | undefined> {
   try {
     const res = await fetch(`${BACKEND}/api/admin/reviews`, {
-      next: { revalidate: 86400, tags: ["reviews"] },
+      next: { revalidate: 604800, tags: ["reviews"] },
       signal: AbortSignal.timeout(10000),
     });
     if (!res.ok) return undefined;

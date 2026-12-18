@@ -1,42 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useCatalogRevision } from "../lib/catalogUpdates";
-import { fetchHomeSections } from "../lib/storefrontLive";
-import { Flame } from "lucide-react";
+import { Flame, ArrowLeft, Sparkles } from "lucide-react";
 import Link from "next/link";
-import { ArrowLeft, Sparkles } from "lucide-react";
 import type { Product } from "./products/types";
 import ProductCard from "./products/ProductCard";
-import { sortProducts } from "../lib/sortProducts";
 type BrandSection = {
   brand: string;
   products: Product[];
   bannerImages?: string[];
 };
-
-function useHomeRows<T>(initial: T[], endpoint: "featured" | "home-sections", transform: (data: T[]) => T[]) {
-  const revision = useCatalogRevision();
-  const [latest, setLatest] = useState<{ initial: T[]; rows: T[] }>();
-  useEffect(() => {
-    if (!revision) return;
-    const controller = new AbortController();
-    fetchHomeSections(controller.signal, endpoint)?.then(async response => {
-      if (!response.ok) return;
-      const data = await response.json();
-      if (Array.isArray(data) && !controller.signal.aborted) {
-        setLatest({ initial, rows: transform(data) });
-      }
-    }).catch(() => { /* Keep the last working list if the service is unavailable. */ });
-    return () => controller.abort();
-  }, [revision, initial, endpoint, transform]);
-  return latest?.initial === initial ? latest.rows : initial;
-}
-
-const normalizeBrands = (data: BrandSection[]) => data.map(section => ({
-  ...section, products: sortProducts(section.products || [], true).slice(0, 4),
-})).filter(section => section.products.length > 0);
-const normalizeFeatured = (products: Product[]) => products.slice(0, 4);
 
 const getBrandStyles = (brand: string) => {
   const b = brand.toLowerCase();
@@ -89,7 +61,7 @@ const getBrandStyles = (brand: string) => {
 };
 
 export function LiveBrands({ initial }: { initial: BrandSection[] }) {
-  const sections = useHomeRows(initial, "home-sections", normalizeBrands);
+  const sections = initial;
   if (sections.length === 0) return null;
 
   return (
@@ -137,6 +109,18 @@ export function LiveBrands({ initial }: { initial: BrandSection[] }) {
               </div>
 
               {/* Products Grid */}
+              {sec.bannerImages?.length ? (
+                <div className="mb-5 flex gap-3 overflow-x-auto snap-x snap-mandatory">
+                  {sec.bannerImages.map((url, i) => (
+                    <Link key={url + i} href={targetHref} prefetch={false} className="block w-full shrink-0 snap-start">
+                      {/* Uploaded banners have variable aspect ratios. */}
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={url} alt={`عروض ${sec.brand}`} loading="lazy" decoding="async"
+                        className="w-full max-h-80 rounded-2xl object-contain" />
+                    </Link>
+                  ))}
+                </div>
+              ) : null}
               <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6">
                 {sec.products.map((p) => (
                   <ProductCard key={p._id} product={p} priority={false} />
@@ -152,7 +136,7 @@ export function LiveBrands({ initial }: { initial: BrandSection[] }) {
 }
 
 export function LiveFeatured({ initial }: { initial: Product[] }) {
-  const products = useHomeRows(initial, "featured", normalizeFeatured);
+  const products = initial;
   if (products.length === 0) return null;
 
   return (
@@ -189,7 +173,7 @@ export function LiveFeatured({ initial }: { initial: Product[] }) {
         {/* Products Grid with Ranks */}
         <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6">
           {products.map((p, i) => (
-            <ProductCard key={p._id} product={p} priority={i < 2} rank={i + 1} />
+            <ProductCard key={p._id} product={p} priority={false} rank={i + 1} />
           ))}
         </div>
 

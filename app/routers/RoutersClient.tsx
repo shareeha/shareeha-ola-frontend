@@ -1,15 +1,12 @@
 ﻿"use client";
 
-import { useMemo, useState } from "react";
-import { useCatalogList } from "../lib/useCatalogList";
-import Image from "next/image";
+import type { CatalogGrid } from "../lib/catalogGrid";
+import { useState } from "react";
+import { fetchCatalog } from "../lib/storefrontLive";
 import { motion } from "framer-motion";
 import {
   IoGridOutline, IoSparkles,
 } from "react-icons/io5";
-import type { Product } from "../components/products/types";
-import { sortProducts } from "../lib/sortProducts";
-import { useProductFilters } from "../(categories)/[slug]/components/useProductFilters";
 import ProductsGrid from "../(categories)/[slug]/components/ProductsGrid";
 import AnimatedBackground from "../components/AnimatedBackground";
 
@@ -24,17 +21,24 @@ const BRANDS = [
 
 
 
-export default function RoutersClient({ initialProducts }: { initialProducts?: Product[] }) {
-  const { data, loading } = useCatalogList("category=routers&cardOnly=true", initialProducts);
-  const rawProducts = useMemo(() => sortProducts(data), [data]);
-  const [page, setPage] = useState(1);
-
-  const { filters, filtered } = useProductFilters(rawProducts);
-
-
-  const [prevFilters, setPrevFilters] = useState(filters);
-  if (prevFilters !== filters) { setPrevFilters(filters); if (page !== 1) setPage(1); }
-
+export default function RoutersClient({ initial }: { initial: CatalogGrid }) {
+  const [result, setResult] = useState<{ base: CatalogGrid; data: CatalogGrid }>();
+  const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const { products: filtered, total, page } = result?.base === initial ? result.data : initial;
+  const setPage = async (next: number) => {
+    if (next === 1) { setResult(undefined); setFailed(false); return; }
+    setLoading(true);
+    setFailed(false);
+    try {
+      const response = await fetchCatalog("category=routers&cardOnly=true&view=grid&page=" + next, AbortSignal.timeout(10000));
+      if (!response.ok) throw new Error();
+      const data = await response.json();
+      if (!Array.isArray(data?.products)) throw new Error();
+      setResult({ base: initial, data });
+    } catch { setFailed(true); }
+    finally { setLoading(false); }
+  };
   return (
     <>
       <AnimatedBackground />
@@ -44,15 +48,7 @@ export default function RoutersClient({ initialProducts }: { initialProducts?: P
         <div className="relative h-[240px] sm:h-[320px] md:h-[380px] overflow-hidden">
 
           {/* Background image */}
-          <div className="absolute inset-0">
-            <Image
-              src="/hero2.webp"
-              alt="الراوترات والمودم"
-              fill
-              className="object-cover object-center"
-              priority
-            />
-          </div>
+          <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(ellipse_at_20%_15%,#02d3ff_0%,#005aad_42%,#01226b_80%)]" />
 
           {/* Overlays */}
           <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/40 to-black/90" />
@@ -154,7 +150,7 @@ export default function RoutersClient({ initialProducts }: { initialProducts?: P
                 <h2 className="text-sm sm:text-base font-black text-white leading-tight">جميع الراوترات</h2>
                 {!loading && (
                   <p className="text-[11px] text-white/50 flex items-center gap-1.5 mt-0.5">
-                    <span className="font-bold text-blue-400">{filtered.length}</span>
+                    <span className="font-bold text-blue-400">{total}</span>
                     <span>منتج متاح</span>
                   </p>
                 )}
@@ -162,8 +158,9 @@ export default function RoutersClient({ initialProducts }: { initialProducts?: P
             </div>
           </motion.div>
 
+          {failed && <p role="alert">تعذر تحميل الصفحة المطلوبة. حاول مرة أخرى.</p>}
           <ProductsGrid
-            products={filtered}
+            products={filtered} total={total}
             loading={loading}
             page={page}
             onPageChange={setPage}

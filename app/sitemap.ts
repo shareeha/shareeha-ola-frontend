@@ -1,3 +1,4 @@
+import { exportProducts } from "./lib/exportProducts";
 ﻿import { MetadataRoute } from "next";
 
 const BASE_URL =
@@ -26,7 +27,7 @@ const staticRoutes: {
   { path: "/about",            priority: 0.6, changeFrequency: "monthly" },
 ];
 
-export const revalidate = 86400;
+export const revalidate = 604800;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
@@ -38,27 +39,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     lastModified: now,
   }));
 
-  // Dynamic product URLs — fetch only _id + updatedAt, limit 500
-  let productUrls: MetadataRoute.Sitemap = [];
-  try {
-    const res = await fetch(`${BACKEND_URL}/api/products?limit=500&fields=_id,updatedAt`, {
-      next: { revalidate: 86400, tags: ["products"] },
-      signal: AbortSignal.timeout(15000),
-    });
-    if (res.ok) {
-      const products: { _id: string; updatedAt?: string }[] = await res.json();
-      if (Array.isArray(products)) {
-        productUrls = products.map((p) => ({
-          url: `${BASE_URL}/product/${p._id}`,
-          changeFrequency: "weekly" as const,
-          priority: 0.7,
-          lastModified: p.updatedAt ? new Date(p.updatedAt) : now,
-        }));
-      }
-    }
-  } catch {
-    // Backend unavailable at build time — sitemap still valid with static URLs
-  }
-
+  const products = await exportProducts<{ _id: string; updatedAt?: string }>(BACKEND_URL, "_id,updatedAt");
+  const productUrls = products.map((p) => ({
+    url: `${BASE_URL}/product/${p._id}`,
+    changeFrequency: "weekly" as const,
+    priority: 0.7,
+    lastModified: p.updatedAt ? new Date(p.updatedAt) : now,
+  }));
   return [...staticUrls, ...productUrls];
 }

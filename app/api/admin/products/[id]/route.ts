@@ -24,9 +24,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
   );
   const data = await res.json();
   if (res.ok) {
-    try {
-      revalidateProducts(id, res.headers.get("X-Product-Group-Changed") !== "0");
-    } catch {}
+    revalidateProducts(id, res.headers.get("X-Product-Group-Changed") !== "0", res.headers.get("X-Catalog-Scope"));
   }
   return NextResponse.json(data, { status: res.status });
 }
@@ -53,9 +51,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   );
   const data = await res.json();
   if (res.ok) {
-    try {
-      revalidateProducts(id, false);
-    } catch {}
+    revalidateProducts(id, false, res.headers.get("X-Catalog-Scope"));
   }
   return NextResponse.json(data, { status: res.status });
 }
@@ -66,9 +62,7 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
   const text = await res.text();
   const data = text ? JSON.parse(text) : {};
   if (res.ok) {
-    try {
-      revalidateProducts(id);
-    } catch {}
+    revalidateProducts(id, true, res.headers.get("X-Catalog-Scope"));
   }
   return NextResponse.json(data, { status: res.status });
 }

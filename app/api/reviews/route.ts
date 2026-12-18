@@ -4,18 +4,18 @@ import { getBackend } from "../admin/_lib";
 export async function GET() {
   try {
     const res = await fetch(`${getBackend()}/api/admin/reviews`, {
-      next: { revalidate: 86400, tags: ["reviews"] },
+      next: { revalidate: 604800, tags: ["reviews"] },
       signal: AbortSignal.timeout(15000),
     });
     const data = await res.json();
     return NextResponse.json(data, {
       status: res.status,
       headers: {
-        "Cache-Control": "public, max-age=0, s-maxage=86400, stale-while-revalidate=60",
+        "Cache-Control": "public, max-age=0, must-revalidate",
       },
     });
   } catch {
-    return NextResponse.json([], { status: 200 });
+    return NextResponse.json({ error: "Reviews unavailable" }, { status: 503, headers: { "Cache-Control": "no-store" } });
   }
 }
 

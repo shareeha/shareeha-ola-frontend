@@ -6,7 +6,7 @@ import {
 } from "@/app/lib/catalogFeed";
 
 export const dynamic = "force-dynamic";
-export const revalidate = 3600; // Cache for 1 hour
+export const revalidate = 604800;
 
 export async function GET() {
   try {
@@ -19,7 +19,7 @@ export async function GET() {
       headers: {
         "Content-Type": "application/xml; charset=utf-8",
         "Content-Disposition": 'inline; filename="tiktok-catalog.xml"',
-        "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=7200",
+        "Cache-Control": "public, max-age=0, must-revalidate",
       },
     });
   } catch (error) {

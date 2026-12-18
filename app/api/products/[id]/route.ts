@@ -4,9 +4,9 @@ import { getBackend, forwardCookies, revalidateProducts } from "../../admin/_lib
 // GET /api/products/:id (public - read product detail)
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const res = await fetch(`${getBackend()}/api/products/${id}`, {
+  const res = await fetch(`${getBackend()}/api/products/${id}?fresh=1`, {
     method: "GET",
-    next: { revalidate: 300, tags: ["product-details", `product_${id.toLowerCase()}`] },
+    next: { revalidate: 604800, tags: ["product-details", `product_${id.toLowerCase()}`] },
   });
   const data = await res.json();
   return NextResponse.json(data, {
@@ -24,9 +24,7 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
   const res = await fetch(`${getBackend()}/api/admin/products/${id}`, forwardCookies(req, { method: "DELETE" }));
   const data = await res.json();
   if (res.ok) {
-    try {
-      revalidateProducts(id);
-    } catch {}
+    revalidateProducts(id);
   }
   return NextResponse.json(data, { status: res.status });
 }

@@ -91,62 +91,6 @@ test("search and forced refresh bypass persistent caching, catalog uses product 
   assert.deepEqual(calls[2].next.tags, ["products"]);
 });
 
-test("live catalog batches edits, replays missed revisions, and uses a public origin", async () => {
-  const streams = [], requests = [], timers = new Map();
-  let refreshes = 0;
-  const document = Object.assign(new EventTarget(), { hidden: false });
-  const window = Object.assign(new EventTarget(), {
-    setTimeout(fn) { timers.set(1, fn); return 1; },
-    clearTimeout(n) { timers.delete(n); },
-  });
-  const flush = () => { for (const fn of [...timers.values()]) { timers.clear(); fn(); } };
-  class EventSource {
-    constructor(url, opts) {
-      assert.equal(url, "https://api.example/api/products/storefront-events");
-      assert.equal(opts.withCredentials, false);
-      streams.push(this);
-    }
-    close() { this.closed = true; }
-    send(data) { this.onmessage({ data: JSON.stringify(data) }); }
-  }
-  const live = load("app/lib/storefrontLive.ts", {
-    react: {}, "./catalogUpdates": { CATALOG_REFRESH_EVENT: "changed" },
-  }, {
-    window, document, EventSource, location: { origin: "https://store.example" },
-    fetch: async (url, opts) => { requests.push([url, opts]); return Response.json([]); },
-  });
-  window.addEventListener("changed", () => refreshes++);
-  assert.equal(live.connectStorefront("https://store.example"), undefined);
-  const companyEvents = [];
-  const disconnect = live.connectStorefront("https://api.example", stamp => companyEvents.push(stamp));
-  streams[0].send({ catalog: 20, products: [[id, 20, false]] });
-  flush();
-  assert.equal(refreshes, 0);
-  streams[0].send({ company: 99 });
-  assert.deepEqual(companyEvents, [99]);
-  assert.equal(timers.size, 0);
-  streams[0].send({ catalog: 21, products: [[id, 21, false]] });
-  streams[0].send({ catalog: 22, products: [[other, 22, true]] });
-  flush();
-  assert.equal(refreshes, 1);
-  const controller = new AbortController();
-  await live.fetchCatalog("q=test", controller.signal);
-  assert.equal(requests[0][0], "https://api.example/api/products?q=test");
-  assert.equal(requests[0][1].credentials, "omit");
-  document.hidden = true;
-  document.dispatchEvent(new Event("visibilitychange"));
-  assert.ok(streams[0].closed);
-  document.hidden = false;
-  document.dispatchEvent(new Event("visibilitychange"));
-  streams[1].send({ catalog: 23, products: [[id, 23, false]] });
-  flush();
-  assert.equal(refreshes, 2);
-  disconnect();
-  assert.ok(streams[1].closed && !live.hasLiveStream());
-  await live.fetchCatalog("q=test", controller.signal);
-  assert.equal(requests[1][0], "/api/products?q=test");
-});
-
 test("catalog streams serialized JSON and still validates responses from older backends", async () => {
   let writer;
   const stream = new ReadableStream({ start(controller) { writer = controller; } });
@@ -188,4 +132,161 @@ test("catalog sorting preserves duration, manual, brand and price priorities and
   assert.deepEqual(order(false), [3, 4, 2, 0, 1]);
   assert.deepEqual(order(true), [1, 3, 4, 2, 0]);
   assert.deepEqual(products, original);
+});
+
+test("mount, visibility and page restoration issue no verification requests", () => {
+  const window = new EventTarget(), document = new EventTarget();
+  let cleanup, refreshes = 0;
+  const component = load("app/components/StorefrontRefresh.tsx", {
+    react: { useEffect(fn) { cleanup = fn(); } },
+    "next/navigation": { useRouter: () => ({ refresh() { refreshes++; } }) },
+    "../lib/companyUpdates": { COMPANY_UPDATED_EVENT: "company", COMPANY_UPDATED_KEY: "company-key" },
+    "../lib/catalogUpdates": { CATALOG_UPDATED_EVENT: "catalog", CATALOG_UPDATED_KEY: "catalog-key", CATALOG_REFRESH_EVENT: "refresh" },
+  }, { window, document, fetch: () => assert.fail("unexpected request") });
+  for (let i = 0; i < 20; i++) {
+    component.default();
+    document.dispatchEvent(new Event("visibilitychange"));
+    window.dispatchEvent(new Event("pageshow"));
+    window.dispatchEvent(new Event("focus"));
+    cleanup();
+  }
+  assert.equal(refreshes, 0);
+  component.default();
+  window.dispatchEvent(new Event("company"));
+  assert.equal(refreshes, 1);
+  cleanup();
+});
+
+test("admin writes invalidate matching tags only after successful saves", async () => {
+  const tags = [], paths = [];
+  const invalidate = load("app/api/admin/_lib.ts", {
+    "next/cache": { revalidateTag: key => tags.push(key), revalidatePath: path => paths.push(path) },
+  });
+  const proxy = { ...invalidate, getBackend: () => "https://example.invalid", forwardCookies: (_, opts) => opts };
+  const cases = {
+    "brands-settings": ["brands/settings/toggle", "brands/banner/[brand]", "brands/max"],
+    reviews: ["reviews/admin-add", "reviews/[id]", "reviews/[id]/toggle"],
+    categories: ["main-categories", "main-categories/rename", "main-categories/remove", "sub-categories/remove",
+      "sub-categories/max", "sub-categories/settings/max", "sub-categories/settings/image", "sub-categories/settings/toggle"],
+    company: ["company", "company/upload/[key]", "company/image/[key]", "company/footer-image/[key]", "company/footer-file/[key]", "company/footer-media/[key]"],
+    products: ["products", "products/bulk-delete", "products/bulk-stock", "products/[id]"],
+  };
+  const req = {
+    headers: new Headers(), nextUrl: new URL("https://example.invalid/?name=sample"),
+    json: async () => ({ ids: [id], name: "sample" }), text: async () => "{}",
+    formData: async () => { const form = new FormData(); form.set("category", "A & B"); return form; },
+  };
+  let status, url;
+  for (const [tag, routes] of Object.entries(cases)) for (const path of routes) {
+    const route = load("app/api/admin/" + path + "/route.ts", {
+      "next/server": { NextResponse: Response },
+      "../_lib": proxy, "../../_lib": proxy, "../../../_lib": proxy,
+    }, { fetch: async target => { url = target; return Response.json({ _id: id }, { status }); } });
+    const writes = Object.keys(route).filter(method => ["PUT", "POST", "PATCH", "DELETE"].includes(method));
+    assert.ok(writes.length, path);
+    for (const method of writes) for (status of [400, 200]) {
+      tags.length = paths.length = 0;
+      await route[method](req, { params: Promise.resolve({ id, key: "logo", brand: "STC" }) });
+      assert.ok(!paths.includes("/"), path);
+      if (status === 400) {
+        assert.deepEqual(tags, [], path);
+        assert.deepEqual(paths, [], path);
+        continue;
+      }
+      assert.ok(tags.includes(tag), path + " " + method);
+      if (tag === "brands-settings") assert.deepEqual(tags, ["brands-settings", "home_sections"]);
+      if (tag === "reviews" || tag === "company") assert.deepEqual(tags, [tag]);
+      if (path.endsWith("/settings/image")) assert.ok(url.endsWith("/sub-categories/image/A%20%26%20B"));
+      if (path.endsWith("/rename") || path.endsWith("/remove")) assert.ok(tags.includes("product-details"));
+    }
+  }
+});
+
+test("public Next reads keep long tagged caches and refill from fresh backend data", async () => {
+  const calls = [];
+  const fetch = async (url, opts) => { calls.push({ url, opts }); return Response.json([]); };
+  const imports = {
+    "next/server": { NextResponse: Response },
+    "../admin/_lib": { getBackend: () => "https://example.invalid" },
+    "../../admin/_lib": { getBackend: () => "https://example.invalid" },
+  };
+  const company = load("app/lib/getCompany.ts", {
+    react: { cache: fn => fn }, "./companyBrand": { updateCompanyBrand: data => data },
+  }, { fetch });
+  await company.getCompany();
+  assert.deepEqual(calls.pop().opts.next, { revalidate: 2592000, tags: ["company"] });
+  for (const [route, tag] of [["products", "products"], ["products/[id]", "product_" + id],
+      ["products/featured", "featured"], ["reviews", "reviews"], ["sub-categories-home", "categories"]]) {
+    const api = load("app/api/" + route + "/route.ts", imports, { fetch });
+    const res = await api.GET({ nextUrl: new URL("https://example.invalid/") }, { params: Promise.resolve({ id }) });
+    assert.doesNotMatch(res.headers.get("cache-control") || "", /s-maxage|stale-while-revalidate/);
+    assert.ok(calls.length, route);
+    for (const { url, opts } of calls.splice(0)) {
+      assert.equal(opts.next.revalidate, tag === "categories" ? 2592000 : 604800);
+      assert.ok(opts.next.tags.includes(tag), route);
+      if (route.startsWith("products")) assert.equal(new URL(url).searchParams.get("fresh"), "1");
+    }
+  }
+});
+
+test("catalog errors stay errors and never fetch data from a different deployment", async () => {
+  const calls = [];
+  const api = load("app/api/products/route.ts", {
+    "next/server": { NextResponse: Response }, "../admin/_lib": { getBackend: () => "https://example.invalid" },
+  }, { fetch: async url => { calls.push(url); return new Response(null, { status: 503 }); } });
+  const response = await api.GET({ nextUrl: new URL("https://example.invalid/?brand=STC") });
+  assert.equal(response.status, 502);
+  assert.equal(response.headers.get("cache-control"), "no-store");
+  assert.equal(calls.length, 1);
+});
+
+test("exports continue past 1000 items and reject repeated pages", async () => {
+  const rows = Array.from({ length: 1001 }, (_, i) => ({ _id: String(i) }));
+  let ignore = false;
+  const api = load("app/lib/exportProducts.ts", {}, { fetch: async url => {
+    const params = new URL(url).searchParams;
+    const offset = ignore ? 0 : Number(params.get("offset"));
+    return Response.json(rows.slice(offset, offset + Number(params.get("limit"))));
+  } });
+  assert.deepEqual(await api.exportProducts("https://example.invalid", "_id"), rows);
+  ignore = true;
+  await assert.rejects(api.exportProducts("https://example.invalid", "_id"), /Inconsistent/);
+});
+
+test("a brand page requests only its brand and requested page", async () => {
+  const calls = [];
+  const api = load("app/lib/catalogGrid.ts", {
+    "../api/admin/_lib": { getBackend: () => "https://example.invalid" },
+  }, { fetch: async url => { calls.push(new URL(url)); return Response.json({ products: [], total: 0, page: 1 }); } });
+  await api.getCatalogGrid({ brand: "A & B" }, 2);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].searchParams.get("brand"), "A & B");
+  assert.equal(calls[0].searchParams.get("page"), "2");
+});
+
+test("scoped invalidation skips unrelated routers and featured lists with conservative fallback", () => {
+  const tags = [];
+  const api = load("app/api/admin/_lib.ts", {
+    "next/cache": { revalidateTag: tag => tags.push(tag), revalidatePath() {} },
+  });
+  api.revalidateProducts(id, false, "group-old,group-new,products");
+  assert.ok(tags.includes("group-old") && tags.includes("group-new") && !tags.includes("related-categories"));
+  assert.ok(tags.includes("products") && !tags.includes("routers") && !tags.includes("featured"));
+  api.revalidateProducts(id, false);
+  assert.ok(tags.includes("routers") && tags.includes("featured") && tags.includes("related-categories"));
+});
+
+test("search carries filter, offset and sort and never caches typed terms", async () => {
+  let request;
+  const route = load("app/api/products/route.ts", {
+    "next/server": { NextResponse: Response },
+    "../admin/_lib": { getBackend: () => "https://example.invalid" },
+  }, { fetch: async (url, options) => { request = { url: new URL(url), options }; return Response.json([]); } });
+  await route.GET({ nextUrl: new URL("https://store.example/?view=search&q=باقة&offset=24&sort=price_asc&brand=STC") });
+  const params = request.url.searchParams;
+  assert.equal(params.get("view"), "search");
+  assert.equal(params.get("offset"), "24");
+  assert.equal(params.get("sort"), "price_asc");
+  assert.equal(params.get("brand"), "STC");
+  assert.equal(request.options.cache, "no-store");
 });

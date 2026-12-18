@@ -11,11 +11,7 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ k
     });
     const text = await res.text();
     if (res.ok) {
-      try {
-        revalidateCompany();
-      } catch (err) {
-        console.error("Revalidation error:", err);
-      }
+      revalidateCompany();
     }
     try {
       return NextResponse.json(JSON.parse(text), { status: res.status });

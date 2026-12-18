@@ -2,7 +2,7 @@
 import AboutClient from "./AboutClient";
 import { getCompany } from "../lib/getCompany";
 
-export const revalidate = 86400;
+export const revalidate = 2592000;
 
 const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL || "https://www.shareehapro.com";

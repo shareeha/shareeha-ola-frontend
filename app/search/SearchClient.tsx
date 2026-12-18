@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { fetchCatalog } from "../lib/storefrontLive";
 import { useCatalogRevision } from "../lib/catalogUpdates";
@@ -22,6 +22,9 @@ export default function SearchClient() {
   const [selectedBrand, setSelectedBrand] = useState("الكل");
   const [sortBy, setSortBy] = useState<"featured" | "price_asc" | "price_desc" | "newest">("featured");
   const [products, setProducts] = useState<Product[]>([]);
+  const [more, setMore] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [offset, setOffset] = useState(0);
   const [loading, setLoading] = useState(false);
 
   // Sync with URL query
@@ -38,33 +41,52 @@ export default function SearchClient() {
     return () => clearTimeout(t);
   }, [searchTerm, debouncedQuery]);
 
+  const key = JSON.stringify([debouncedQuery, selectedBrand, sortBy, revision]);
+  const [previousKey, setPreviousKey] = useState(key);
+  if (key !== previousKey) {
+    setPreviousKey(key);
+    setOffset(0);
+    setMore(false);
+    setProducts([]);
+  }
   useEffect(() => {
     const q = debouncedQuery;
+    setFailed(false);
     if (q !== searchTerm.trim()) { setLoading(true); return; }
     if (q.length === 1) { setProducts([]); setLoading(false); return; }
     setLoading(true);
 
     const controller = new AbortController();
     const params = new URLSearchParams({ cardOnly: "true" });
+    params.set("limit", "25");
+    params.set("offset", String(offset));
+    params.set("view", "search");
+    if (selectedBrand !== "الكل") params.set("brand", selectedBrand);
+    if (sortBy.startsWith("price_")) params.set("sort", sortBy);
     if (q) params.set("q", q);
-    else params.set("limit", "24");
     if (revision) params.set("fresh", "1");
 
     fetchCatalog(params.toString(), controller.signal)
       .then((r) => { if (!r.ok) throw new Error("Search unavailable"); return r.json(); })
       .then((data) => {
         const list = Array.isArray(data) ? data : Array.isArray(data?.products) ? data.products : [];
-        if (!controller.signal.aborted) setProducts(list);
+        if (controller.signal.aborted) return;
+        setMore(list.length > 24);
+        setProducts(previous => {
+          const rows: Product[] = offset ? [...previous, ...list.slice(0, 24)] : list.slice(0, 24);
+          return Array.from(new Map(rows.map(row => [row._id, row])).values());
+        });
       })
       .catch((err) => {
         if (!controller.signal.aborted && err.name !== "AbortError") {
-          setProducts([]);
+          setFailed(true);
+          setMore(false);
         }
       })
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
 
     return () => controller.abort();
-  }, [debouncedQuery, searchTerm, revision]);
+  }, [debouncedQuery, searchTerm, revision, offset, selectedBrand, sortBy]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -75,35 +97,7 @@ export default function SearchClient() {
     }
   };
 
-  const filteredAndSortedProducts = useMemo(() => {
-    let result = [...products];
-
-    // Filter by Brand
-    if (selectedBrand !== "الكل") {
-      result = result.filter(
-        (p) =>
-          p.brand?.toLowerCase() === selectedBrand.toLowerCase() ||
-          p.name?.toLowerCase().includes(selectedBrand.toLowerCase())
-      );
-    }
-
-    // Sort
-    if (sortBy === "price_asc") {
-      result.sort((a, b) => {
-        const priceA = a.salePrice ?? a.originalPrice ?? a.price ?? 0;
-        const priceB = b.salePrice ?? b.originalPrice ?? b.price ?? 0;
-        return priceA - priceB;
-      });
-    } else if (sortBy === "price_desc") {
-      result.sort((a, b) => {
-        const priceA = a.salePrice ?? a.originalPrice ?? a.price ?? 0;
-        const priceB = b.salePrice ?? b.originalPrice ?? b.price ?? 0;
-        return priceB - priceA;
-      });
-    }
-
-    return result;
-  }, [products, selectedBrand, sortBy]);
+  const filteredAndSortedProducts = products;
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12" dir="rtl">
@@ -214,7 +208,8 @@ export default function SearchClient() {
       )}
 
       {/* Empty State */}
-      {!loading && filteredAndSortedProducts.length === 0 && (
+      {failed && <p role="alert" className="text-center py-5">تعذر تحميل نتائج البحث. حاول مرة أخرى.</p>}
+      {!loading && !failed && !more && filteredAndSortedProducts.length === 0 && (
         <div className="py-16 text-center max-w-md mx-auto flex flex-col items-center">
           <div className="w-16 h-16 rounded-full bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-400 mb-4">
             <PackageSearch className="w-8 h-8" />
@@ -246,12 +241,16 @@ export default function SearchClient() {
       )}
 
       {/* Results Grid */}
-      {!loading && filteredAndSortedProducts.length > 0 && (
+      {(!loading || offset > 0) && filteredAndSortedProducts.length > 0 && (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6">
           {filteredAndSortedProducts.map((p) => (
             <ProductCard key={p._id} product={p} />
           ))}
         </div>
+      )}
+      {more && !loading && (
+        <button className="block mx-auto mt-6 rounded-xl bg-[#01226B] px-6 py-3 text-white"
+          onClick={() => setOffset(value => value + 24)}>عرض المزيد</button>
       )}
     </div>
   );

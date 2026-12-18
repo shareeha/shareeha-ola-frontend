@@ -1,3 +1,4 @@
+import { exportProducts } from "./exportProducts";
 /**
  * TikTok Catalog Feed Generator
  * Generates official TikTok-compatible XML (RSS 2.0 / Google Shopping schema)
@@ -55,42 +56,19 @@ export function getBackendUrl(): string {
   const envBackend =
     process.env.BACKEND_URL ||
     process.env.NEXT_PUBLIC_API_URL ||
-    "https://sha-ola-backend.onrender.com";
+    "https://aware-truth-production-efe58e05.up.railway.app";
 
   return envBackend.split(",")[0].trim().replace(/\/+$/, "");
 }
 
 /**
- * Fetches all products from the backend with fallback resilience
+ * Fetches all products from the backend in bounded batches
  */
 export async function fetchProductsForCatalog(): Promise<FeedProduct[]> {
   const backend = getBackendUrl();
-  const url = `${backend}/api/products?limit=1000`;
-
-  try {
-    const res = await fetch(url, {
-      headers: { Accept: "application/json" },
-      next: { revalidate: 3600, tags: ["products"] },
-      signal: AbortSignal.timeout(15000),
-    });
-
-    if (!res.ok) {
-      console.error(`[Catalog Feed] Backend responded with status: ${res.status}`);
-      return [];
-    }
-
-    const data = await res.json();
-    let rawList: unknown[] = [];
-
-    if (Array.isArray(data)) {
-      rawList = data;
-    } else if (data && typeof data === "object") {
-      const obj = data as Record<string, unknown>;
-      if (Array.isArray(obj.products)) rawList = obj.products;
-      else if (Array.isArray(obj.data)) rawList = obj.data;
-    }
-
-    return rawList
+  const rawList = await exportProducts<FeedProduct>(backend,
+    "_id,name,brief,description,originalPrice,salePrice,image,images,category,subCategory,brand,inStock,warrantyYears");
+  return rawList
       .filter((p): p is FeedProduct => Boolean(p && typeof p === "object" && "_id" in p && "name" in p))
       .map((p) => ({
         _id: String(p._id),
@@ -108,10 +86,7 @@ export async function fetchProductsForCatalog(): Promise<FeedProduct[]> {
         inStock: p.inStock !== false,
         warrantyYears: p.warrantyYears ? Number(p.warrantyYears) : undefined,
       }));
-  } catch (err) {
-    console.error("[Catalog Feed] Error fetching products:", err);
-    return [];
-  }
+
 }
 
 function stripHtml(input?: string): string {

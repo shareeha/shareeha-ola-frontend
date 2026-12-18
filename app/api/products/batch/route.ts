@@ -8,8 +8,8 @@ export async function GET(req: NextRequest) {
 
   const qs = new URLSearchParams({ ids: ids.join(","), cardOnly: "true" });
   try {
-    const res = await fetch(`${getBackend()}/api/products/by-ids?${qs.toString()}`, {
-      next: { revalidate: 300, tags: ["product-details", ...ids.map(id => "product_" + id.toLowerCase())] },
+    const res = await fetch(`${getBackend()}/api/products/by-ids?${qs.toString()}&fresh=1`, {
+      next: { revalidate: 604800, tags: ["product-details", ...ids.map(id => "product_" + id.toLowerCase())] },
       signal: AbortSignal.timeout(5000),
     });
     if (!res.ok) return NextResponse.json([], { status: 200 });
