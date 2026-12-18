@@ -4,7 +4,7 @@ import { useEffect, useId, useState } from "react";
 import Image from "next/image";
 import styles from "./TrustedBadge.module.css";
 
-const STORE_WEBSITE = "https://alshariihaaloula.com/";
+const STORE_WEBSITE = "https://www.alshariihaalola.com";
 const VERIFY_URL = "https://saudibusiness.onrender.com/viewcr?nCrNumber=5hXFP3k7RylLdSEYHBmbog==/certificate-details/0000009809/1.INQ.1795133653.iSK5R4Xk4w8B.kKV7xcL9p-5Aj9LjuV6Ahzq7qSEwCGSpBZ998kiU/";
 
 export default function TrustedBadge() {
