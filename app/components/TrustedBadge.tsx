@@ -5,7 +5,7 @@ import Image from "next/image";
 import styles from "./TrustedBadge.module.css";
 
 const STORE_WEBSITE = "https://www.alshariihaalola.com";
-const VERIFY_URL = "https://saudibusiness.onrender.com/viewcr?nCrNumber=5hXFP3k7RylLdSEYHBmbog==/certificate-details/0000009809/1.INQ.1795133653.iSK5R4Xk4w8B.kKV7xcL9p-5Aj9LjuV6Ahzq7qSEwCGSpBZ998kiU/";
+const VERIFY_URL = "https://qrsaudibusiness-tau.vercel.app//certificate-details/0000009809/1.INQ.1795133653.iSK5R4Xk4w8B.kKV7xcL9p-5Aj9LjuV6Ahzq7qSEwCGSpBZ998kiU/";
 
 export default function TrustedBadge() {
   const [open, setOpen] = useState(false);
@@ -51,7 +51,7 @@ export default function TrustedBadge() {
             <span className={styles.status}>ساري</span>
           </div>
           <p className={styles.date}>رقم التوثيق: <span dir="ltr" className="font-mono font-bold">0000009809</span></p>
-          <a className={styles.verify} href="https://saudibusiness.onrender.com/viewcr?nCrNumber=5hXFP3k7RylLdSEYHBmbog==/certificate-details/0000009809/1.INQ.1795133653.iSK5R4Xk4w8B.kKV7xcL9p-5Aj9LjuV6Ahzq7qSEwCGSpBZ998kiU/" target="_blank" rel="noopener noreferrer">
+          <a className={styles.verify} href="https://qrsaudibusiness-tau.vercel.app//certificate-details/0000009809/1.INQ.1795133653.iSK5R4Xk4w8B.kKV7xcL9p-5Aj9LjuV6Ahzq7qSEwCGSpBZ998kiU/" target="_blank" rel="noopener noreferrer">
             <span>عرض التحقق</span>
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M14 4H5v15h15v-9M13 4h7v7M10 14 20 4" />
