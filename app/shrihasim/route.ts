@@ -1,12 +1,9 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
-export const dynamic = "force-dynamic";
+export const dynamic = "force-static";
 
 export async function GET() {
-  if (process.env.NODE_ENV !== "development") {
-    return new Response(null, { status: 404 });
-  }
   const html = await readFile(path.join(process.cwd(), "app", "shrihasim", "preview.html"), "utf8");
   return new Response(html, {
     headers: {
