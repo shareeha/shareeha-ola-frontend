@@ -1,4 +1,4 @@
-﻿import { cache } from "react";
+import { cache } from "react";
 import type { CompanyData } from "./company";
 import { updateCompanyBrand } from "./companyBrand";
 export type { CompanyData };
@@ -10,7 +10,7 @@ const BACKEND =
 
 let lastCompany: CompanyData | undefined;
 
-export const getCompany = cache(async (): Promise<CompanyData> => {
+export const getSavedCompany = cache(async (): Promise<CompanyData> => {
   try {
     const r = await fetch(`${BACKEND}/api/admin/company/public`, {
       next: { revalidate: 2592000, tags: ["company"] },
@@ -22,7 +22,7 @@ export const getCompany = cache(async (): Promise<CompanyData> => {
         try {
           const data = JSON.parse(text);
           if (data && typeof data === "object") {
-            lastCompany = updateCompanyBrand(data as CompanyData);
+            lastCompany = data as CompanyData;
             return lastCompany;
           }
         } catch {
@@ -36,3 +36,7 @@ export const getCompany = cache(async (): Promise<CompanyData> => {
   unstable_noStore();
   return lastCompany ?? {};
 });
+
+export const getCompany = cache(async (): Promise<CompanyData> =>
+  updateCompanyBrand(await getSavedCompany())
+);

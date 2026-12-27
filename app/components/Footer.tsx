@@ -12,14 +12,18 @@ import {
   ExternalLink,
   ChevronLeft
 } from "lucide-react";
-import { getCompany } from "../lib/getCompany";
+import { getSavedCompany } from "../lib/getCompany";
 import FooterContact from "./FooterContact";
 
 export default async function Footer() {
-  const c = await getCompany();
+  const c = await getSavedCompany();
 
-  const siteName = "بنده للشرايح";
-  const logoSrc = "/banda.svg";
+  const siteName = c.nameAr?.trim() || c.nameEn?.trim() || "بنده للشرايح";
+  const logo = c.logo?.trim();
+  const base = process.env.NEXT_PUBLIC_API_URL || process.env.BACKEND_URL || "https://shareha-ola-backend.vercel.app";
+  const logoSrc = !logo ? "/banda.svg" : /^https?:\/\//i.test(logo)
+    ? logo
+    : base.replace(/\/$/, "") + "/" + logo.replace(/^\/+/, "");
   const currentYear = new Date().getFullYear();
 
   const cleanWhatsapp = c.whatsapp ? c.whatsapp.replace(/\D/g, "") : "";
@@ -52,15 +56,13 @@ export default async function Footer() {
                 <h3 className="text-base sm:text-lg font-black text-[#1B2026] leading-tight">
                   {siteName}
                 </h3>
-                <span className="text-xs text-[#076e85] font-semibold mt-0.5">
-                  متجركم الأول لشرائح البيانات والإنترنت
-                </span>
+                {c.nameEn?.trim() && c.nameEn.trim() !== siteName && <span dir="auto" className="mt-1 text-xs font-semibold text-[#076e85]">{c.nameEn.trim()}</span>}
               </div>
             </div>
 
             {/* نبذة وتفاصيل المتجر */}
-            <p className="text-xs sm:text-[13px] leading-relaxed text-slate-600 whitespace-pre-line">
-              باقات إنترنت وشرائح اتصال للجوال والراوتر من شبكات متعددة في السعودية.
+            <p className="text-xs sm:text-[13px] leading-relaxed text-slate-600 whitespace-pre-line break-words">
+              {c.details?.trim() || "باقات إنترنت وشرائح اتصال للجوال والراوتر من شبكات متعددة في السعودية."}
             </p>
 
             {/* شارة التوثيق الوطنية */}
@@ -396,4 +398,5 @@ export default async function Footer() {
     </footer>
   );
 }
+
 
