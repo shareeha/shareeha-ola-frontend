@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="928" height="744" viewBox="230 136 928 744" role="img" aria-labelledby="title"><metadata><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dc="http://purl.org/dc/elements/1.1/"><rdf:Description><dc:creator>RealFaviconGenerator</dc:creator><dc:source>https://realfavicongenerator.net</dc:source></rdf:Description></rdf:RDF></metadata><title id="title">بنده للشرايح</title><g id="sim">
+<path fill="#40AFCD" d="M413 169H792Q827 169 854 196L957 299Q984 326 984 364V550A38 38 0 0 1 946 588H412A38 38 0 0 1 374 550V208A39 39 0 0 1 413 169Z"></path>
+<g fill="none" stroke="white" stroke-width="54" stroke-linecap="round">
+<path d="M445 276C596 276 699 392 687 532"></path>
+<path d="M444 379C535 380 594 443 586 529"></path>
+</g>
+<circle cx="455.5" cy="506.5" r="47" fill="white"></circle>
+</g><g id="banda" fill="#1B2026">
+<path d="M829 761A39.5 38.5 0 1 0 908 761A39.5 38.5 0 1 0 829 761M849 761A19.5 20.5 0 1 1 888 761A19.5 20.5 0 1 1 849 761" fill-rule="evenodd"></path>
+<path d="M922 796V780Q922 778 924 778H975C974 752 958 741 936 746L932 728C967 718 995 742 996 778H1024Q1036 778 1036 765V729Q1036 727 1038 727H1056Q1058 727 1058 729V766Q1058 778 1070 778H1091Q1104 778 1104 765V729Q1104 727 1106 727H1124Q1126 727 1126 729V767Q1126 798 1095 798H1069Q1055 798 1047 789Q1039 798 1024 798H924Q922 798 922 796Z"></path>
+<circle cx="1047" cy="706" r="11.5"></circle><circle cx="1099" cy="822" r="11.5"></circle>
+</g><g id="sim-cards" fill="#10ACD2">
+<path d="M278 728C314 711 353 731 356 776H386Q399 776 399 763V728Q399 726 401 726H419Q421 726 421 728V765Q421 797 389 797L307 795C275 795 274 842 331 822L339 839C299 860 263 841 263 812Q263 775 305 775H335Q331 731 283 744Z"></path>
+<circle cx="386" cy="821.5" r="11.5"></circle><circle cx="415" cy="821.5" r="11.5"></circle>
+<rect x="447" y="687" width="21.5" height="109" rx="2"></rect>
+<path d="M475 815Q499 812 499 789V729Q499 727 501 727H519Q521 727 521 729V765Q521 778 533 778H545Q557 778 557 765V737H578V765Q578 779 590 779Q601 779 601 765V735H623V765Q623 779 635 779Q646 779 646 765V727H667V765Q667 778 680 778H692Q705 778 705 765V689Q705 687 707 687H724Q726 687 726 689V765Q726 778 738 778H748Q761 778 761 765V689Q761 687 763 687H780Q782 687 782 689V766Q782 798 751 798H737Q723 798 715 789Q707 798 693 798H680Q666 798 657 789Q636 809 612 790Q590 808 568 790Q559 798 545 798H532Q525 798 520 795Q517 830 478 833Z"></path>
+<circle cx="612.5" cy="683.5" r="11"></circle><circle cx="598" cy="706" r="11.5"></circle><circle cx="627" cy="706" r="11.5"></circle>
+</g></svg>
