@@ -1,5 +1,6 @@
 ﻿"use client";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import {
   LayoutDashboard, Users, FileText, Building2,
@@ -30,6 +31,17 @@ export default function AdminSidebar({ open, onClose }: { open: boolean; onClose
       className={`fixed top-16 right-0 h-[calc(100vh-4rem)] w-64 bg-white border-l border-gray-200 overflow-y-auto z-40 transition-transform duration-300 ${open ? "translate-x-0" : "translate-x-full"} md:translate-x-0`}
       dir="rtl"
     >
+      {/* Logo Section */}
+      <div className="flex items-center justify-center py-6 border-b border-gray-200">
+        <Image 
+          src="/banda.svg" 
+          alt="Logo" 
+          width={120} 
+          height={60}
+          className="object-contain"
+        />
+      </div>
+
       <div className="flex items-center justify-between px-4 pt-3 md:hidden">
         <span className="text-sm font-semibold text-gray-500">القائمة</span>
         <button onClick={onClose} className="p-1 rounded-lg hover:bg-gray-100 text-gray-500">
