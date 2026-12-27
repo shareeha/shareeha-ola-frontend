@@ -5,12 +5,12 @@ import { getCompany } from "../lib/getCompany";
 export const revalidate = 2592000;
 
 import { SITE_URL } from "@/app/lib/storefront";
-const SITE_NAME = "بنده للشرائح";
+const SITE_NAME = "بنده للشرائح الإلكترونية";
 
 export const metadata: Metadata = {
   title: `من نحن | ${SITE_NAME}`,
   description:
-    "تعرف على بنده للشرائح - رؤيتنا ورسالتنا والخدمات المميزة التي نقدمها لعملائنا في جميع أنحاء المملكة العربية السعودية. شرائح اتصال وباقات إنترنت بأسعار مميزة وتوصيل سريع.",
+    "تعرف على بنده للشرائح الإلكترونية - رؤيتنا ورسالتنا والخدمات المميزة التي نقدمها لعملائنا في جميع أنحاء المملكة العربية السعودية. شرائح اتصال وباقات إنترنت بأسعار مميزة وتوصيل سريع.",
   alternates: {
     canonical: `${SITE_URL}/about`,
   },
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     url: `${SITE_URL}/about`,
     title: `من نحن | ${SITE_NAME}`,
     description:
-      "تعرف على بنده للشرائح - رؤيتنا ورسالتنا والخدمات المميزة التي نقدمها لعملائنا.",
+      "تعرف على بنده للشرائح الإلكترونية - رؤيتنا ورسالتنا والخدمات المميزة التي نقدمها لعملائنا.",
     siteName: SITE_NAME,
     locale: "ar_SA",
   },
@@ -50,7 +50,7 @@ export default async function AboutPage() {
     "@context": "https://schema.org",
     "@type": "AboutPage",
     name: `من نحن | ${SITE_NAME}`,
-    description: "تعرف على بنده للشرائح - أفضل متجر لشرائح الاتصال وباقات الإنترنت في المملكة العربية السعودية.",
+    description: "تعرف على بنده للشرائح الإلكترونية - أفضل متجر لشرائح الاتصال وباقات الإنترنت في المملكة العربية السعودية.",
     url: `${SITE_URL}/about`,
   };
 

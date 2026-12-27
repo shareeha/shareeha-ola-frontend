@@ -2,7 +2,6 @@ import HeroSection from "./components/HeroSection";
 import PartnersSection from "./components/PartnersSection";
 import MostDemandedSection from "./components/MostDemandedSection";
 import HomeCategorySections from "./components/HomeCategorySections";
-import OfficialTrustSection from "./components/OfficialTrustSection";
 import CustomerReviews, { Review } from "./components/CustomerReviews";
 import FaqSection from "./components/FaqSection";
 import OrderAndSupportSection from "./components/OrderAndSupportSection";
@@ -164,9 +163,8 @@ export default async function Home() {
         <HomeCategorySections />
         <CustomerReviews initialReviews={reviews} />
         <FaqSection />
-        <div className="mx-auto grid max-w-7xl items-center gap-6 px-4 py-10 lg:grid-cols-2 lg:px-8">
+        <div className="mx-auto max-w-3xl px-4 py-10 lg:px-8">
           <OrderAndSupportSection />
-          <OfficialTrustSection company={c} />
         </div>
       </main>
     </>

@@ -23,7 +23,7 @@ export interface FeedProduct {
   warrantyYears?: number;
 }
 
-const DEFAULT_BRAND = "بنده للشرائح";
+const DEFAULT_BRAND = "بنده للشرائح الإلكترونية";
 const DEFAULT_CURRENCY = "SAR";
 
 export function getCleanSiteUrl(): string {
@@ -188,7 +188,7 @@ ${productType ? `      <g:product_type><![CDATA[${escapeXmlCdata(productType)}]]
   return `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">
   <channel>
-    <title><![CDATA[بنده للشرائح - خلاصة منتجات تيك توك]]></title>
+    <title><![CDATA[بنده للشرائح الإلكترونية - خلاصة منتجات تيك توك]]></title>
     <link>${escapeXmlText(siteUrl)}</link>
     <description><![CDATA[خلاصة المنتجات الرسمية المخصصة لكتالوج وإعلانات تيك توك]]></description>
 ${itemsXml}

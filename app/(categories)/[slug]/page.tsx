@@ -5,7 +5,7 @@ import type { Product } from "../../components/products/types";
 import CategoryPageClient from "./CategoryPageClient";
 
 import { SITE_URL } from "@/app/lib/storefront";
-const SITE_NAME = "بنده للشرائح";
+const SITE_NAME = "بنده للشرائح الإلكترونية";
 const BACKEND =
   process.env.BACKEND_URL ||
   process.env.NEXT_PUBLIC_API_URL ||

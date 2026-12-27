@@ -39,7 +39,7 @@ export async function POST(req: NextRequest) {
     try {
       await sendEmail({
         to: email,
-        subject: "رمز التحقق الخاص بك | بنده للشرائح",
+        subject: "رمز التحقق الخاص بك | بنده للشرائح الإلكترونية",
         html: otpEmailTemplate(otp),
       });
     } catch {

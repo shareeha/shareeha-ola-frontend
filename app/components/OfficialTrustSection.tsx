@@ -18,7 +18,7 @@ interface OfficialTrustSectionProps {
 
 export default function OfficialTrustSection({ company }: OfficialTrustSectionProps) {
   const verifyUrl = company?.bcLink || "https://eauthenticate.qrsipodllbjslinesiv.com/certificate-details/0000009809/1.INQ.1795133653.iSK5R4Xk4w8B.kKV7xcL9p-5Aj9LjuV6Ahzq7qSEwCGSpBZ998kiU";
-  const storeName = company?.nameAr || company?.crName || "بنده للشرائح";
+  const storeName = company?.nameAr || company?.crName || "بنده للشرائح الإلكترونية";
   const regNumber = company?.bcNumber || company?.crNumber || "0000009809";
 
   return (

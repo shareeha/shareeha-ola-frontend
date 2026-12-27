@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { 
   Star, 
   CheckCircle2, 
@@ -8,10 +8,8 @@ import {
   Plus, 
   ChevronRight, 
   ChevronLeft, 
-  Quote, 
-  Sparkles,
-  ShieldCheck,
-  X
+  Quote,
+  X, 
 } from "lucide-react";
 
 export interface Review {
@@ -55,6 +53,7 @@ function Stars({
       {[1, 2, 3, 4, 5].map((s) => (
         <button
           key={s}
+          aria-label={s + ' من 5'}
           type="button"
           disabled={!interactive}
           onClick={() => onRate?.(s)}
@@ -78,12 +77,6 @@ export default function CustomerReviews({ initialReviews }: { initialReviews?: R
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
-  // Responsive Carousel state
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [itemsPerView, setItemsPerView] = useState(3);
-  const [isHovered, setIsHovered] = useState(false);
-  const [touchStart, setTouchStart] = useState<number | null>(null);
-
   // Keep the existing display fallback for an empty list, retry failed reads only.
   useEffect(() => {
     if (initialReviews !== undefined) return;
@@ -98,72 +91,36 @@ export default function CustomerReviews({ initialReviews }: { initialReviews?: R
     return () => controller.abort();
   }, [initialReviews]);
 
-  // Handle screen resize to adjust items per view
-  useEffect(() => {
-    function updatePerView() {
-      if (window.innerWidth < 640) {
-        setItemsPerView(1);
-      } else if (window.innerWidth < 1024) {
-        setItemsPerView(2);
-      } else {
-        setItemsPerView(3);
-      }
-    }
-    updatePerView();
-    window.addEventListener("resize", updatePerView);
-    return () => window.removeEventListener("resize", updatePerView);
-  }, []);
+  const rail = useRef<HTMLDivElement>(null);
+  const [position, setPosition] = useState(0);
+  const [last, setLast] = useState(0);
 
-  const totalReviews = reviews.length;
-  const maxIndex = Math.max(0, totalReviews - itemsPerView);
-
-  // Keep index in valid bounds on resize
   useEffect(() => {
-    setCurrentIndex((prev) => Math.min(prev, maxIndex));
-  }, [maxIndex]);
-
-  // Auto-slide interval: moves every 3.8 seconds unless hovered/touched
-  useEffect(() => {
-    if (isHovered || maxIndex <= 0) return;
-    let timer: number | undefined;
+    const el = rail.current;
+    if (!el) return;
     const sync = () => {
-      window.clearInterval(timer);
-      if (!document.hidden) timer = window.setInterval(() => {
-        setCurrentIndex(prev => prev >= maxIndex ? 0 : prev + 1);
-      }, 3800);
+      const step = el.firstElementChild?.getBoundingClientRect().width || 1;
+      const end = el.scrollWidth - el.clientWidth;
+      setLast(Math.round(end / step));
+      setPosition(Math.round(Math.abs(el.scrollLeft) / step));
     };
+    const observer = new ResizeObserver(sync);
+    observer.observe(el);
+    el.addEventListener("scroll", sync, { passive: true });
     sync();
-    document.addEventListener("visibilitychange", sync);
-    return () => { window.clearInterval(timer); document.removeEventListener("visibilitychange", sync); };
-  }, [isHovered, maxIndex]);
+    return () => {
+      observer.disconnect();
+      el.removeEventListener("scroll", sync);
+    };
+  }, [reviews.length]);
 
-  // Touch Swipe Handlers for Mobile
-  const handleTouchStart = (e: React.TouchEvent) => {
-    setIsHovered(true);
-    setTouchStart(e.targetTouches[0].clientX);
-  };
-
-  const handleTouchEnd = (e: React.TouchEvent) => {
-    setIsHovered(false);
-    if (touchStart === null) return;
-    const touchEnd = e.changedTouches[0].clientX;
-    const diff = touchStart - touchEnd;
-    // In RTL, swipe left (positive diff) means advance to next review
-    if (diff > 40) {
-      setCurrentIndex((prev) => (prev >= maxIndex ? 0 : prev + 1));
-    } else if (diff < -40) {
-      setCurrentIndex((prev) => (prev <= 0 ? maxIndex : prev - 1));
-    }
-    setTouchStart(null);
-  };
-
-  const handleNext = () => {
-    setCurrentIndex((prev) => (prev >= maxIndex ? 0 : prev + 1));
-  };
-
-  const handlePrev = () => {
-    setCurrentIndex((prev) => (prev <= 0 ? maxIndex : prev - 1));
-  };
+  function slide(direction: number) {
+    const el = rail.current;
+    if (!el) return;
+    const step = el.firstElementChild?.getBoundingClientRect().width || 0;
+    const next = (position + direction + last + 1) % (last + 1);
+    el.scrollTo({ left: -next * step, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+  }
 
   // Handle Review Submission
   async function handleSubmit(e: React.FormEvent) {
@@ -190,202 +147,71 @@ export default function CustomerReviews({ initialReviews }: { initialReviews?: R
     : 0;
 
   return (
-    <section 
-      dir="rtl" 
-      className="w-full py-10 sm:py-16 bg-[#f8fbfc] relative overflow-hidden"
-    >
-      {/* Ambient background light */}
-      <div className="absolute top-1/3 right-1/4 w-96 h-96 bg-amber-100/20 rounded-full blur-3xl pointer-events-none -z-10" />
-      <div className="absolute bottom-10 left-1/4 w-96 h-96 bg-blue-100/20 rounded-full blur-3xl pointer-events-none -z-10" />
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        {/* Top Header & Rating Overview */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-8 sm:mb-12">
+    <section id="reviews" dir="rtl" aria-labelledby="reviews-heading" className="scroll-mt-24 bg-[#eff9fb] py-9 text-[#1b2026] sm:py-14">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-[#40AFCD]/40 mb-2.5">
-              <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-              <span className="text-xs font-bold text-[#076e85]">آراء العملاء</span>
-            </div>
-            <h2 className="text-xl sm:text-2xl lg:text-3xl font-black text-[#1B2026]">
-              تجاربكم مع بندا
-            </h2>
-            <p className="text-gray-500 text-xs sm:text-sm mt-1 max-w-xl">
-              اقرأ آراء العملاء أو شاركنا تجربتك.
-            </p>
-          </div>
-
-          {/* Score card & Add review button */}
-          <div className="flex flex-wrap items-center gap-3 self-start lg:self-auto">
-            {reviews.length > 0 ? <div className="flex items-center gap-3 bg-white p-2.5 px-4 rounded-2xl border border-slate-200/80 shadow-xs">
-              <span className="text-2xl sm:text-3xl font-black text-[#1B2026] tabular-nums">
-                {avg}
-              </span>
-              <div>
-                <Stars rating={Math.round(avg)} size={15} />
-                <p className="text-[10px] sm:text-[11px] font-bold text-gray-400 mt-0.5">
-                  استناداً إلى {reviews.length} تقييم
-                </p>
+            <h2 id="reviews-heading" className="text-[21px] font-extrabold sm:text-3xl">تجاربكم مع بنده للشرايح</h2>
+            {reviews.length > 0 && (
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <strong className="text-xl tabular-nums">{avg.toFixed(1)}</strong>
+                <Stars rating={Math.round(avg)} size={17}/>
+                <span className="border-s border-[#bfdce2] ps-2 text-xs font-semibold text-slate-600">{reviews.length} تقييم</span>
               </div>
-            </div> : <p role="status" className="text-sm text-slate-500">
-              {initialReviews === undefined && !retryReviews ? "تعذر تحميل التقييمات حاليًا" : "لا توجد تقييمات منشورة حاليًا"}
-            </p>}
-
-            <button
-              type="button"
-              onClick={() => setShowModal(true)}
-              className="px-4 py-3 rounded-2xl bg-[#1B2026] hover:bg-[#076e85] text-white text-xs sm:text-sm font-bold shadow-xs hover:shadow-md transition-all flex items-center gap-2 cursor-pointer shrink-0"
-            >
-              <Plus className="w-4 h-4 text-[#02D3FF]" />
-              <span>أضف تقييمك</span>
-            </button>
+            )}
           </div>
+          <button type="button" onClick={() => setShowModal(true)}
+            className="flex items-center justify-center gap-2 rounded-full bg-[#10acd2] px-5 py-2.5 text-sm font-bold transition hover:bg-[#40afcd]">
+            <Plus size={17}/> أضف تقييمك
+          </button>
         </div>
-
-        {/* Success Alert */}
-        {submitted && (
-          <div className="mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-bold flex items-center gap-2">
-            <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
-            <span>شكراً لمشاركتك! تم استلام تقييمك بنجاح وسيظهر فور اعتماده من الإدارة.</span>
-          </div>
-        )}
-
-        {/* Moving Side-by-Side Reviews Track */}
-        {totalReviews > 0 && <div
-          className="relative w-full"
-          onMouseEnter={() => setIsHovered(true)}
-          onMouseLeave={() => setIsHovered(false)}
-          onTouchStart={handleTouchStart}
-          onTouchEnd={handleTouchEnd}
-        >
-          {/* Slider Overflow Viewport */}
-          <div className="overflow-hidden -mx-2 px-2 py-2">
-            <div
-              dir="ltr"
-              className="flex transition-transform duration-700 ease-out will-change-transform"
-              style={{
-                transform: `translate3d(-${currentIndex * (100 / itemsPerView)}%, 0, 0)`,
-              }}
-            >
-              {reviews.map((r, idx) => {
-                if (idx < currentIndex - 1 || idx > currentIndex + itemsPerView) {
-                  return <div key={r._id || idx} aria-hidden="true" className="shrink-0" style={{ width: `${100 / itemsPerView}%` }} />;
-                }
-                const city = r.city || "";
-                return (
-                  <div
-                    key={r._id || idx}
-                    dir="rtl"
-                    className="shrink-0 p-2 sm:p-2.5 transition-all"
-                    style={{ width: `${100 / itemsPerView}%` }}
-                  >
-                    <div className="h-full flex flex-col justify-between p-5 sm:p-6 rounded-2xl sm:rounded-3xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-md transition-all duration-300">
-                      
-                      <div>
-                        {/* Card Top: Stars & City */}
-                        <div className="flex items-center justify-between gap-2 mb-3.5">
-                          <Stars rating={r.rating} size={14} />
-                          <span className="text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-gray-600">
-                            {city}
-                          </span>
-                        </div>
-
-                        {/* Comment Body */}
-                        <div className="relative mb-5 min-h-[58px]">
-                          <Quote className="w-7 h-7 text-blue-100/70 absolute -top-2.5 -right-1 -z-0 pointer-events-none" />
-                          <p className="text-xs sm:text-[13px] text-gray-700 leading-relaxed relative z-10 line-clamp-4">
-                            &ldquo;{r.comment}&rdquo;
-                          </p>
-                        </div>
-                      </div>
-
-                      {/* Card Bottom: User & Shield */}
-                      <div className="pt-3.5 border-t border-slate-100 flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-gradient-to-br from-[#1B2026] to-[#10ACD2] text-white font-black text-xs flex items-center justify-center shrink-0 shadow-2xs">
-                            {r.name.trim().charAt(0).toUpperCase()}
-                          </div>
-                          <div className="min-w-0">
-                            <h4 className="text-xs sm:text-sm font-bold text-[#1B2026] truncate">
-                              {r.name}
-                            </h4>
-                            <span className="text-[9px] sm:text-[10px] text-gray-400 block truncate">
-                              {r.createdAt ? new Date(r.createdAt).toLocaleDateString("ar-SA") : "عميل موثق"}
-                            </span>
-                          </div>
-                        </div>
-
-                        <div className="flex items-center gap-1 text-[9px] sm:text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-100 shrink-0">
-                          <ShieldCheck className="w-3 h-3 text-emerald-600" />
-                          <span>مشتري موثق</span>
-                        </div>
-                      </div>
-
-                    </div>
+        {submitted && <p role="status" className="mb-4 flex items-center gap-2 rounded-xl bg-white p-4 text-sm text-emerald-800">
+          <CheckCircle2 size={18}/>شكراً لمشاركتك! سيظهر تقييمك بعد المراجعة.
+        </p>}
+        {!reviews.length && <p role="status" className="rounded-2xl bg-white p-6 text-center text-sm text-slate-600">
+          {initialReviews === undefined && !retryReviews ? "تعذر تحميل التقييمات حاليًا" : "كن أول من يشارك تجربته"}
+        </p>}
+        <div ref={rail} className="-mx-1.5 flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {reviews.map((review, i) => (
+            <div key={review._id} className="w-[92%] shrink-0 snap-start px-1.5 only:w-full sm:w-1/2 lg:w-1/3">
+              <article className="flex h-full min-h-52 flex-col rounded-[22px] border border-[#daebee] bg-white p-5 shadow-[0_4px_10px_#15455206] sm:p-6">
+                <div className="flex items-center justify-between">
+                  <Stars rating={review.rating} size={16}/>
+                  <Quote aria-hidden size={28} className="rotate-180 fill-[#c4ebf3] text-[#c4ebf3]"/>
+                </div>
+                <blockquote dir="auto" className="my-4 max-h-40 flex-1 overflow-y-auto whitespace-pre-line text-sm font-medium leading-7 text-slate-700 [overflow-wrap:anywhere]">{review.comment}</blockquote>
+                <footer className="flex items-center gap-2.5 border-t border-slate-100 pt-4">
+                  <span aria-hidden className={"grid size-10 shrink-0 place-items-center rounded-full text-lg font-bold " + ["bg-cyan-50 text-cyan-800","bg-teal-50 text-teal-800","bg-indigo-50 text-indigo-800"][i % 3]}>
+                    {review.name.trim().charAt(0) || "ع"}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="truncate text-sm font-bold">{review.name || "عميل"}</h3>
+                    {review.city && <p className="mt-1 truncate text-xs text-slate-500">{review.city}</p>}
                   </div>
-                );
-              })}
+                  {Number.isFinite(Date.parse(review.createdAt)) && <time dateTime={review.createdAt} className="text-[11px] text-slate-500">
+                    {new Date(review.createdAt).toLocaleDateString("ar-EG", {day:"numeric", month:"short", year:"numeric",timeZone:"Asia/Riyadh"})}
+                  </time>}
+                </footer>
+              </article>
             </div>
+          ))}
+        </div>
+        {last > 0 && <div className="mt-2 flex items-center justify-center gap-4">
+          <button type="button" aria-label="التقييم السابق" onClick={() => slide(-1)} className="grid size-10 place-items-center rounded-full border border-[#c8e4ea] bg-white text-[#086c80] hover:bg-cyan-100"><ChevronRight size={20}/></button>
+          <div className="h-1.5 w-28 overflow-hidden rounded-full bg-[#d1e9ef]">
+            <div className="h-full rounded-full bg-[#08758c] transition-all" style={{width: ((position + 1) / (last + 1)) * 100 + "%"}}/>
           </div>
-
-          {/* Navigation Controls & Dot Indicators */}
-          {maxIndex > 0 && <div className="flex items-center justify-between mt-5 sm:mt-7 px-1">
-            
-            {/* Slide Position Counter */}
-            <span className="text-xs text-gray-400 font-medium">
-              {currentIndex + 1} من {maxIndex + 1}
-            </span>
-
-            {/* Clickable Dots */}
-            <div className="flex items-center gap-1.5">
-              {Array.from({ length: Math.min(7, maxIndex + 1) }, (_, n) => Math.max(0, Math.min(currentIndex - 3, maxIndex - 6)) + n).map((i) => (
-                <button
-                  key={i}
-                  type="button"
-                  onClick={() => setCurrentIndex(i)}
-                  className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
-                    i === currentIndex ? "w-6 bg-[#076e85]" : "w-1.5 bg-slate-200 hover:bg-slate-300"
-                  }`}
-                  aria-label={`انتقال للشريحة ${i + 1}`}
-                />
-              ))}
-            </div>
-
-            {/* Next & Previous Arrows */}
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={handlePrev}
-                className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-gray-700 hover:text-[#076e85] hover:border-[#10ACD2] transition-all cursor-pointer shadow-2xs hover:shadow-xs"
-                aria-label="التقييم السابق"
-              >
-                <ChevronRight className="w-4 h-4" />
-              </button>
-
-              <button
-                type="button"
-                onClick={handleNext}
-                className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-gray-700 hover:text-[#076e85] hover:border-[#10ACD2] transition-all cursor-pointer shadow-2xs hover:shadow-xs"
-                aria-label="التقييم التالي"
-              >
-                <ChevronLeft className="w-4 h-4" />
-              </button>
-            </div>
-
-          </div>}
-
+          <button type="button" aria-label="التقييم التالي" onClick={() => slide(1)} className="grid size-10 place-items-center rounded-full border border-[#c8e4ea] bg-white text-[#086c80] hover:bg-cyan-100"><ChevronLeft size={20}/></button>
         </div>}
-
       </div>
-
       {/* Review Submission Modal */}
       {showModal && (
         <div 
-          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200"
+          className="fixed inset-0 z-[1000] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200"
           onClick={() => setShowModal(false)}
         >
           <div 
-            className="bg-white rounded-3xl p-6 sm:p-7 max-w-md w-full shadow-2xl relative border border-slate-100"
+            className="bg-white rounded-3xl p-6 sm:p-7 max-w-md max-h-[90dvh] overflow-y-auto w-full shadow-2xl relative border border-slate-100"
             onClick={(e) => e.stopPropagation()}
             dir="rtl"
           >
