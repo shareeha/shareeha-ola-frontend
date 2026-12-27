@@ -1,3 +1,5 @@
+import { makeEventId } from "./catalogEventId";
+
 /**
  * TikTok Pixel Event Tracking
  * يتم استخدام هذه الدوال لإرسال الأحداث إلى TikTok Pixel
@@ -8,6 +10,7 @@
  * Track ViewContent event - عند عرض صفحة المنتج
  */
 export function pushTikTokViewContent(params: {
+  event_id?: string;
   content_id: string;
   content_type: string;
   content_name: string;
@@ -38,7 +41,7 @@ export function pushTikTokViewContent(params: {
           price: params.price,
         },
       ],
-    });
+    }, { event_id: params.event_id || makeEventId("vc") });
   } catch {
     // silent
   }
@@ -48,6 +51,7 @@ export function pushTikTokViewContent(params: {
  * Track AddToCart event - عند إضافة منتج للسلة
  */
 export function pushTikTokAddToCart(params: {
+  event_id?: string;
   content_id: string;
   content_type: string;
   content_name: string;
@@ -78,7 +82,7 @@ export function pushTikTokAddToCart(params: {
           price: params.price,
         },
       ],
-    });
+    }, { event_id: params.event_id || makeEventId("atc") });
   } catch {
     // silent
   }

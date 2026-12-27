@@ -1,3 +1,5 @@
+import { makeEventId } from "./catalogEventId";
+
 /**
  * Tracking & Analytics Helper (GTM / TikTok Pixel / GA4 / Snap Pixel)
  * مستخرج ومطابق للمشروع الأصلي sharehaa-net-clone مع تحديث TikTok Pixel ID
@@ -65,10 +67,6 @@ function ttqTrack(
   }
 }
 
-/** معرف فريد لكل حدث لمنع التكرار (deduplication) */
-function makeEventId(prefix: string): string {
-  return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-}
 
 // ─────────────────────────────────────────────────────────
 // Types
@@ -145,6 +143,7 @@ export function pushViewItem(payload: ViewItemPayload): void {
   dl().push({ ecommerce: null });
   dl().push({
     event: "view_item",
+    event_id: eventId,
     ecommerce: {
       currency: payload.currency,
       value: payload.value,
@@ -155,6 +154,7 @@ export function pushViewItem(payload: ViewItemPayload): void {
   // ── GTM Custom Event لـ ViewContent ───────────────────
   dl().push({
     event: "ViewContent",
+    event_id: eventId,
     content_id: contentId,
     content_name: contentName,
     content_type: "product",
@@ -162,6 +162,8 @@ export function pushViewItem(payload: ViewItemPayload): void {
     currency: payload.currency,
     contents,
   });
+  // Prevent GTM from reusing this ID on unrelated events.
+  dl().push({ event_id: null });
 
   // ── TikTok Direct ttq.track ──────────────────────────
   ttqTrack("ViewContent", {
@@ -203,6 +205,7 @@ export function pushAddToCart(payload: AddToCartPayload): void {
   dl().push({ ecommerce: null });
   dl().push({
     event: "add_to_cart",
+    event_id: eventId,
     ecommerce: {
       currency: payload.currency,
       value: payload.value,
@@ -213,6 +216,7 @@ export function pushAddToCart(payload: AddToCartPayload): void {
   // ── GTM Custom Event لـ AddToCart ─────────────────────
   dl().push({
     event: "AddToCart",
+    event_id: eventId,
     content_id: contentId,
     content_name: contentName,
     content_type: "product",
@@ -220,6 +224,8 @@ export function pushAddToCart(payload: AddToCartPayload): void {
     currency: payload.currency,
     contents,
   });
+  // Prevent GTM from reusing this ID on unrelated events.
+  dl().push({ event_id: null });
 
   // ── TikTok Direct ttq.track ──────────────────────────
   ttqTrack("AddToCart", {
