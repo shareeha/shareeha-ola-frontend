@@ -24,7 +24,7 @@ function dl(): Record<string, unknown>[] {
 function ttqTrack(
   event: string,
   params: Record<string, unknown>,
-  retries = 10
+  retries = 50 // Allow up to 10 seconds for GTM on slow connections.
 ): void {
   if (typeof window === "undefined") return;
 
@@ -305,8 +305,7 @@ export function pushBeginCheckout(payload: BeginCheckoutPayload): void {
  */
 export function pushPurchase(payload: PurchasePayload): void {
   const contents = toTikTokContents(payload.items);
-  const primaryItem = payload.items[0];
-  const contentId = primaryItem ? String(primaryItem.item_id) : "";
+  const contentId = contents[0]?.content_id ?? "";
 
   // ── GA4 via GTM dataLayer ─────────────────────────────
   dl().push({ ecommerce: null });
