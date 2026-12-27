@@ -16,12 +16,10 @@ function dl(): Record<string, unknown>[] {
   return window.dataLayer;
 }
 
-/** معرف بكسل TikTok */
-export const TTQ_PIXEL_ID = process.env.NEXT_PUBLIC_TIKTOK_PIXEL_ID || "DBLMNC3C77U8I4RJ3B6G";
-
 /**
  * استدعاء TikTok Pixel مع retry تلقائي
- * يستدعي ttq.track المباشر حتى ترصده إضافة TikTok Pixel Helper في المتصفح وتظهر الأحداث كاملة بدون تكرار.
+ * يستدعي ttq.track المباشر ليعمل مع أي بكسل (أو أكثر من بكسل) مضاف عبر Google Tag Manager
+ * بدون الحاجة لتحديد Pixel ID ثابت في الكود أو ملف البيئة.
  */
 function ttqTrack(
   event: string,
@@ -30,24 +28,29 @@ function ttqTrack(
 ): void {
   if (typeof window === "undefined") return;
 
-  const ttq = window.ttq;
+  const ttq = window.ttq as (typeof window.ttq & { _i?: Record<string, unknown> }) | undefined;
 
   if (ttq) {
     try {
       const eventId = params.event_id ? String(params.event_id) : undefined;
       const options = eventId ? { event_id: eventId } : undefined;
 
-      // 1. استدعاء ttq.track المباشر
+      // 1. استدعاء ttq.track المباشر (يرسل الحدث لجميع البكسلات المفعّلة عبر GTM)
       if (typeof ttq.track === "function") {
         ttq.track(event, params, options);
         return;
       }
 
-      // 2. كحل بديل في حال استخدام instance
-      if (typeof ttq.instance === "function" && TTQ_PIXEL_ID) {
-        const inst = ttq.instance(TTQ_PIXEL_ID);
-        if (inst && typeof inst.track === "function") {
-          inst.track(event, params, options);
+      // 2. كحل بديل: المرور على جميع البكسلات المحمّلة في ttq._i
+      if (typeof ttq.instance === "function" && ttq._i) {
+        const pixelIds = Object.keys(ttq._i);
+        if (pixelIds.length > 0) {
+          for (const id of pixelIds) {
+            const inst = ttq.instance(id);
+            if (inst && typeof inst.track === "function") {
+              inst.track(event, params, options);
+            }
+          }
           return;
         }
       }

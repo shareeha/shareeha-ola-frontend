@@ -1,8 +1,10 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
-// Block known aggressive scrapers and automated code/image scraping tools
-const BLOCKED_BOT_REGEX = /petalbot|ahrefsbot|semrushbot|mj12bot|dotbot|petalbot|dataforseobot|baiduspider|yandexbot|sogou|zoominfo|seekport|python-requests|aiohttp|scrapy|urllib|curl|wget|httpclient|phantomjs|headlesschrome|puppeteer|playwright|selenium|beautifulsoup|httrack/i;
+// Block known aggressive scrapers and automated scraping tools
+// Note: HeadlessChrome and TikTok/ByteDance GET/HEAD requests are allowed so
+// TikTok Pixel / Events Manager, Google Tag Assistant, and Lighthouse can verify the site.
+const BLOCKED_BOT_REGEX = /petalbot|ahrefsbot|semrushbot|mj12bot|dotbot|dataforseobot|baiduspider|yandexbot|sogou|zoominfo|seekport|python-requests|aiohttp|scrapy|urllib|curl|wget|httpclient|phantomjs|puppeteer|playwright|selenium|beautifulsoup|httrack/i;
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -14,12 +16,11 @@ export function middleware(request: NextRequest) {
     pathname === '/robots.txt' ||
     pathname === '/sitemap.xml';
 
-  // Block aggressive commercial crawlers instantly at the Edge
+  // Block aggressive commercial crawlers at the Edge, while allowing TikTok/ByteDance GET/HEAD verification
   const userAgent = request.headers.get('user-agent') || '';
-  const blockedByteSpider = /bytespider/i.test(userAgent) &&
-    !((request.method === 'GET' || request.method === 'HEAD') &&
-      /^\/product\/[a-f0-9]{24}\/?$/i.test(pathname));
-  if (!isFeedRequest && (blockedByteSpider || BLOCKED_BOT_REGEX.test(userAgent))) {
+  const isTikTokVerifier = /bytespider|tiktok|bytedance/i.test(userAgent) &&
+    (request.method === 'GET' || request.method === 'HEAD');
+  if (!isFeedRequest && !isTikTokVerifier && BLOCKED_BOT_REGEX.test(userAgent)) {
     return new NextResponse(null, { status: 403 });
   }
 
