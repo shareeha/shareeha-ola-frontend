@@ -122,6 +122,32 @@ function resolveCatalogImageUrl(image: string, siteUrl: string): string {
   return url.href;
 }
 
+function catalogRows(products: FeedProduct[], siteUrl: string) {
+  const rows = products.flatMap((product) => {
+    const urls = new Set<string>();
+    for (const src of [product.image, ...(product.images ?? [])]) {
+      if (!src?.trim()) continue;
+      try {
+        const url = resolveCatalogImageUrl(src.trim(), siteUrl);
+        if (/^https?:\/\//i.test(url)) urls.add(url);
+      } catch {
+        // A malformed URL should not block the rest of the gallery.
+        continue;
+      }
+    }
+    const [imageUrl, ...gallery] = urls;
+    if (!imageUrl) {
+      console.warn("[TikTok Catalog] Missing product image", product._id);
+      return [];
+    }
+    const label = [product.category, product.subCategory, product.name].join(" ");
+    const category = /شريح[هة]|شرائح|شرايح|\be?-?sims?\b/i.test(label) ? "543516" : "";
+    return [{ product, imageUrl, gallery, category }];
+  });
+  if (products.length && !rows.length) throw new Error("No usable catalog images");
+  return rows;
+}
+
 function escapeCsvField(field: unknown): string {
   if (field === null || field === undefined) return '""';
   const str = String(field).replace(/"/g, '""').replace(/[\r\n]+/g, " ");
@@ -133,8 +159,8 @@ function escapeCsvField(field: unknown): string {
  * Matches TikTok Pixel `content_id: String(product._id)` and `currency: "SAR"`
  */
 export function buildTikTokXmlFeed(products: FeedProduct[], siteUrl: string = getCleanSiteUrl()): string {
-  const itemsXml = products
-    .map((product) => {
+  const itemsXml = catalogRows(products, siteUrl)
+    .map(({ product, imageUrl, gallery, category }) => {
       const id = String(product._id);
       const title = stripHtml(product.name) || "منتج";
       const description =
@@ -143,9 +169,6 @@ export function buildTikTokXmlFeed(products: FeedProduct[], siteUrl: string = ge
         title;
 
       const productUrl = `${siteUrl}/product/${id}`;
-
-      // Pick image & ensure absolute URL
-      const imageUrl = resolveCatalogImageUrl(product.image || product.images?.[0] || "/icon1.png", siteUrl);
 
       // Calculate prices - always use the final effective price after discount (سعر البيع الفعلي)
       const origPrice = Number(product.originalPrice) || Number(product.price) || 0;
@@ -161,11 +184,7 @@ export function buildTikTokXmlFeed(products: FeedProduct[], siteUrl: string = ge
       const productType = [product.category, product.subCategory].filter(Boolean).map(stripHtml).join(" > ");
 
       // Additional images
-      const additionalImages = (product.images || [])
-        .filter(Boolean)
-        .map((image) => resolveCatalogImageUrl(image, siteUrl))
-        .filter((image) => image !== imageUrl)
-        .slice(0, 5)
+      const additionalImages = gallery.slice(0, 5)
         .map((image) => `      <g:additional_image_link>${escapeXmlText(image)}</g:additional_image_link>`)
         .join("\n");
 
@@ -179,8 +198,7 @@ ${additionalImages ? `${additionalImages}\n` : ""}      <g:brand><![CDATA[${esca
       <g:condition>new</g:condition>
       <g:availability>${availability}</g:availability>
       <g:price>${basePriceFormatted}</g:price>
-${productType ? `      <g:product_type><![CDATA[${escapeXmlCdata(productType)}]]></g:product_type>\n` : ""}      <g:google_product_category>536</g:google_product_category>
-      <g:item_group_id>${escapeXmlText(id)}</g:item_group_id>
+${productType ? `      <g:product_type><![CDATA[${escapeXmlCdata(productType)}]]></g:product_type>\n` : ""}${category ? `      <g:google_product_category>${category}</g:google_product_category>\n` : ""}      <g:item_group_id>${escapeXmlText(id)}</g:item_group_id>
     </item>`;
     })
     .join("\n");
@@ -215,7 +233,7 @@ export function buildTikTokCsvFeed(products: FeedProduct[], siteUrl: string = ge
     "google_product_category",
   ];
 
-  const rows = products.map((product) => {
+  const rows = catalogRows(products, siteUrl).map(({ product, imageUrl, category }) => {
     const id = String(product._id);
     const title = stripHtml(product.name) || "منتج";
     const description =
@@ -224,8 +242,6 @@ export function buildTikTokCsvFeed(products: FeedProduct[], siteUrl: string = ge
       title;
 
     const productUrl = `${siteUrl}/product/${id}`;
-    const imageUrl = resolveCatalogImageUrl(product.image || product.images?.[0] || "/icon1.png", siteUrl);
-
     const origPrice = Number(product.originalPrice) || Number(product.price) || 0;
     const salePrice = Number(product.salePrice);
     const hasDiscount = salePrice > 0 && salePrice < origPrice;
@@ -250,7 +266,7 @@ export function buildTikTokCsvFeed(products: FeedProduct[], siteUrl: string = ge
       escapeCsvField(imageUrl),
       escapeCsvField(brand),
       escapeCsvField(productType),
-      escapeCsvField("536"),
+      escapeCsvField(category),
     ].join(",");
   });
 
