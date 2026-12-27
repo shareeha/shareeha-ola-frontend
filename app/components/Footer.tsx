@@ -18,8 +18,8 @@ import FooterContact from "./FooterContact";
 export default async function Footer() {
   const c = await getCompany();
 
-  const siteName = c.nameAr || "مؤسسة الشريحه جوال";
-  const logoSrc = "/logo.webp";
+  const siteName = "بنده للشرايح";
+  const logoSrc = "/banda.svg";
   const currentYear = new Date().getFullYear();
 
   const cleanWhatsapp = c.whatsapp ? c.whatsapp.replace(/\D/g, "") : "";
@@ -27,7 +27,7 @@ export default async function Footer() {
   return (
     <footer 
       dir="rtl" 
-      className="mt-16 bg-[#F8FAFC] border-t border-slate-200/90 text-slate-700 relative overflow-hidden"
+      className="bg-[#ecf7fa] border-t-4 border-[#40AFCD] text-slate-700 relative overflow-hidden"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-14 pb-8">
 
@@ -39,7 +39,7 @@ export default async function Footer() {
             
             {/* الشعار واسم المتجر */}
             <div className="flex items-center gap-3">
-              <div className="relative w-14 h-14 bg-white rounded-2xl p-2 border border-slate-200/80 shadow-2xs flex items-center justify-center shrink-0">
+              <div className="relative w-20 h-16 bg-white rounded-2xl p-2 border border-slate-200/80 shadow-2xs flex items-center justify-center shrink-0">
                 <Image 
                   src={logoSrc} 
                   alt={siteName} 
@@ -49,10 +49,10 @@ export default async function Footer() {
                 />
               </div>
               <div className="flex flex-col">
-                <h3 className="text-base sm:text-lg font-black text-[#01226B] leading-tight">
+                <h3 className="text-base sm:text-lg font-black text-[#1B2026] leading-tight">
                   {siteName}
                 </h3>
-                <span className="text-xs text-[#005AAD] font-semibold mt-0.5">
+                <span className="text-xs text-[#076e85] font-semibold mt-0.5">
                   متجركم الأول لشرائح البيانات والإنترنت
                 </span>
               </div>
@@ -60,12 +60,12 @@ export default async function Footer() {
 
             {/* نبذة وتفاصيل المتجر */}
             <p className="text-xs sm:text-[13px] leading-relaxed text-slate-600 whitespace-pre-line">
-              {c.details || "الشريحه جوال - شرائح اتصال وإنترنت بأسعار منافسة، مع خدمة سريعة وآمنة ودعم عملاء مميز. ثقتكم غايتنا وخدمتكم أولويتنا"}
+              باقات إنترنت وشرائح اتصال للجوال والراوتر من شبكات متعددة في السعودية.
             </p>
 
             {/* شارة التوثيق الوطنية */}
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50/90 border border-emerald-200/80 text-emerald-800 text-[11px] font-bold w-fit shadow-2xs">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="w-2 h-2 rounded-full bg-emerald-500" />
               <span>متجر موثق ومرخص في المملكة العربية السعودية 🇸🇦</span>
             </div>
 
@@ -73,8 +73,8 @@ export default async function Footer() {
 
           {/* العمود الثاني: التوثيق والتراخيص الحكومية (3 أعمدة) */}
           <div className="lg:col-span-3 flex flex-col gap-3.5">
-            <h4 className="text-sm sm:text-base font-black text-[#01226B] flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-[#005AAD]" />
+            <h4 className="text-sm sm:text-base font-black text-[#1B2026] flex items-center gap-2">
+              <ShieldCheck className="w-4 h-4 text-[#076e85]" />
               <span>التوثيق والتراخيص</span>
             </h4>
 
@@ -86,7 +86,7 @@ export default async function Footer() {
                   href={c.crLink} 
                   target="_blank" 
                   rel="noreferrer" 
-                  className="group flex items-center gap-3 p-2.5 rounded-xl bg-white border border-slate-200/80 hover:border-[#005AAD]/50 hover:shadow-xs transition-all"
+                  className="group flex items-center gap-3 p-2.5 rounded-xl bg-white border border-slate-200/80 hover:border-[#076e85]/50 hover:shadow-xs transition-all"
                   title="عرض السجل التجاري الموثق"
                 >
                   <div className="relative w-10 h-10 shrink-0 flex items-center justify-center bg-slate-50 rounded-lg p-1">
@@ -100,7 +100,7 @@ export default async function Footer() {
                     />
                   </div>
                   <div className="flex flex-col flex-1 min-w-0">
-                    <span className="text-xs font-bold text-slate-800 group-hover:text-[#005AAD] transition-colors truncate">
+                    <span className="text-xs font-bold text-slate-800 group-hover:text-[#076e85] transition-colors truncate">
                       {c.crName || "السجل التجاري"}
                     </span>
                     {c.crNumber && (
@@ -109,7 +109,7 @@ export default async function Footer() {
                       </span>
                     )}
                   </div>
-                  <ExternalLink className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#005AAD] shrink-0" />
+                  <ExternalLink className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#076e85] shrink-0" />
                 </a>
               ) : (
                 <div className="flex items-center gap-3 p-2.5 rounded-xl bg-white border border-slate-200/80">
@@ -139,7 +139,7 @@ export default async function Footer() {
                     href={bcLink} 
                     target="_blank" 
                     rel="noreferrer" 
-                    className="group flex items-center gap-3 p-2.5 rounded-xl bg-white border border-slate-200/80 hover:border-[#005AAD]/50 hover:shadow-xs transition-all"
+                    className="group flex items-center gap-3 p-2.5 rounded-xl bg-white border border-slate-200/80 hover:border-[#076e85]/50 hover:shadow-xs transition-all"
                     title="عرض توثيق المركز السعودي للأعمال"
                   >
                     <div className="relative w-10 h-10 shrink-0 flex items-center justify-center bg-slate-50 rounded-lg p-1">
@@ -153,7 +153,7 @@ export default async function Footer() {
                       />
                     </div>
                     <div className="flex flex-col flex-1 min-w-0">
-                      <span className="text-xs font-bold text-slate-800 group-hover:text-[#005AAD] transition-colors truncate">
+                      <span className="text-xs font-bold text-slate-800 group-hover:text-[#076e85] transition-colors truncate">
                         {c.bcTitle || "شهادة التوثيق"}
                       </span>
                       <span className="text-[10px] text-slate-400 truncate">
@@ -163,7 +163,7 @@ export default async function Footer() {
                         {bcNumber}
                       </span>
                     </div>
-                    <ExternalLink className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#005AAD] shrink-0" />
+                    <ExternalLink className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#076e85] shrink-0" />
                   </a>
                 ) : null;
               })()}
@@ -174,7 +174,7 @@ export default async function Footer() {
                   href={c.vatPdf}
                   target="_blank"
                   rel="noreferrer"
-                  className="group flex items-center gap-3 p-2.5 rounded-xl bg-white border border-slate-200/80 hover:border-[#005AAD]/50 hover:shadow-xs transition-all"
+                  className="group flex items-center gap-3 p-2.5 rounded-xl bg-white border border-slate-200/80 hover:border-[#076e85]/50 hover:shadow-xs transition-all"
                   title={c.vatTitle || "شهادة ضريبة القيمة المضافة"}
                 >
                   <div className="relative w-10 h-10 shrink-0 flex items-center justify-center bg-slate-50 rounded-lg p-1">
@@ -188,7 +188,7 @@ export default async function Footer() {
                     />
                   </div>
                   <div className="flex flex-col flex-1 min-w-0">
-                    <span className="text-xs font-bold text-slate-800 group-hover:text-[#005AAD] transition-colors truncate">
+                    <span className="text-xs font-bold text-slate-800 group-hover:text-[#076e85] transition-colors truncate">
                       {c.vatTitle || "شهادة ضريبة القيمة المضافة"}
                     </span>
                     {c.taxNumber && (
@@ -197,7 +197,7 @@ export default async function Footer() {
                       </span>
                     )}
                   </div>
-                  <ExternalLink className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#005AAD] shrink-0" />
+                  <ExternalLink className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#076e85] shrink-0" />
                 </a>
               ) : (
                 <div 
@@ -226,7 +226,7 @@ export default async function Footer() {
 
           {/* العمود الثالث: روابط سريعة للمتجر (2 أعمدة) */}
           <div className="lg:col-span-2 flex flex-col gap-3.5">
-            <h4 className="text-sm sm:text-base font-black text-[#01226B]">
+            <h4 className="text-sm sm:text-base font-black text-[#1B2026]">
               روابط سريعة
             </h4>
 
@@ -234,54 +234,54 @@ export default async function Footer() {
               <li>
                 <Link 
                   href="/" 
-                  className="text-slate-600 hover:text-[#005AAD] font-medium flex items-center gap-1.5 transition-colors group"
+                  className="text-slate-600 hover:text-[#076e85] font-medium flex items-center gap-1.5 transition-colors group"
                 >
-                  <ChevronLeft className="w-3 h-3 text-slate-400 group-hover:text-[#005AAD] transition-colors" />
+                  <ChevronLeft className="w-3 h-3 text-slate-400 group-hover:text-[#076e85] transition-colors" />
                   <span>الرئيسية</span>
                 </Link>
               </li>
               <li>
                 <Link 
                   href="/all-products" 
-                  className="text-slate-600 hover:text-[#005AAD] font-medium flex items-center gap-1.5 transition-colors group"
+                  className="text-slate-600 hover:text-[#076e85] font-medium flex items-center gap-1.5 transition-colors group"
                 >
-                  <ChevronLeft className="w-3 h-3 text-slate-400 group-hover:text-[#005AAD] transition-colors" />
+                  <ChevronLeft className="w-3 h-3 text-slate-400 group-hover:text-[#076e85] transition-colors" />
                   <span>جميع الباقات</span>
                 </Link>
               </li>
               <li>
                 <Link 
                   href="/sim-cards" 
-                  className="text-slate-600 hover:text-[#005AAD] font-medium flex items-center gap-1.5 transition-colors group"
+                  className="text-slate-600 hover:text-[#076e85] font-medium flex items-center gap-1.5 transition-colors group"
                 >
-                  <ChevronLeft className="w-3 h-3 text-slate-400 group-hover:text-[#005AAD] transition-colors" />
+                  <ChevronLeft className="w-3 h-3 text-slate-400 group-hover:text-[#076e85] transition-colors" />
                   <span>شرائح إلكترونية</span>
                 </Link>
               </li>
               <li>
                 <Link 
                   href="/routers" 
-                  className="text-slate-600 hover:text-[#005AAD] font-medium flex items-center gap-1.5 transition-colors group"
+                  className="text-slate-600 hover:text-[#076e85] font-medium flex items-center gap-1.5 transition-colors group"
                 >
-                  <ChevronLeft className="w-3 h-3 text-slate-400 group-hover:text-[#005AAD] transition-colors" />
+                  <ChevronLeft className="w-3 h-3 text-slate-400 group-hover:text-[#076e85] transition-colors" />
                   <span>أجهزة الراوتر</span>
                 </Link>
               </li>
               <li>
                 <Link 
-                  href="/account" 
-                  className="text-slate-600 hover:text-[#005AAD] font-medium flex items-center gap-1.5 transition-colors group"
+                  href="/track-order" 
+                  className="text-slate-600 hover:text-[#076e85] font-medium flex items-center gap-1.5 transition-colors group"
                 >
-                  <ChevronLeft className="w-3 h-3 text-slate-400 group-hover:text-[#005AAD] transition-colors" />
+                  <ChevronLeft className="w-3 h-3 text-slate-400 group-hover:text-[#076e85] transition-colors" />
                   <span>تتبع طلبك</span>
                 </Link>
               </li>
               <li>
                 <Link 
                   href="/cart" 
-                  className="text-slate-600 hover:text-[#005AAD] font-medium flex items-center gap-1.5 transition-colors group"
+                  className="text-slate-600 hover:text-[#076e85] font-medium flex items-center gap-1.5 transition-colors group"
                 >
-                  <ChevronLeft className="w-3 h-3 text-slate-400 group-hover:text-[#005AAD] transition-colors" />
+                  <ChevronLeft className="w-3 h-3 text-slate-400 group-hover:text-[#076e85] transition-colors" />
                   <span>سلة المشتريات</span>
                 </Link>
               </li>
@@ -290,7 +290,7 @@ export default async function Footer() {
 
           {/* العمود الرابع: قنوات التواصل وخدمة العملاء (3 أعمدة) */}
           <div className="lg:col-span-3 flex flex-col gap-3.5">
-            <h4 className="text-sm sm:text-base font-black text-[#01226B]">
+            <h4 className="text-sm sm:text-base font-black text-[#1B2026]">
               تواصل معنا
             </h4>
 
@@ -303,7 +303,7 @@ export default async function Footer() {
             <div className="flex flex-col gap-2.5">
               {/* العنوان الوطني */}
               <div className="flex items-center gap-2.5 text-xs text-slate-500 pt-1 px-1">
-                <FaMapMarkerAlt className="w-3.5 h-3.5 text-[#005AAD] shrink-0" />
+                <FaMapMarkerAlt className="w-3.5 h-3.5 text-[#076e85] shrink-0" />
                 <span>{c.addressAr || "المملكة العربية السعودية"}</span>
               </div>
             </div>
@@ -396,3 +396,4 @@ export default async function Footer() {
     </footer>
   );
 }
+

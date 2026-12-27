@@ -1,7 +1,7 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "تسجيل الدخول",
+  title: "تسجيل الدخول وإنشاء حساب",
   robots: { index: false, follow: false },
 };
 

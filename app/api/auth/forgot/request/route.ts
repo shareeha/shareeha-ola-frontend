@@ -44,7 +44,7 @@ export async function POST(req: NextRequest) {
     try {
       await sendEmail({
         to: email,
-        subject: "رمز إعادة تعيين كلمة المرور | الشريحه جوال",
+        subject: "رمز إعادة تعيين كلمة المرور | بنده للشرائح",
         html: otpEmailTemplate(otp),
       });
     } catch {

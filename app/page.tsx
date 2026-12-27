@@ -37,12 +37,8 @@ async function getReviews(): Promise<Review[] | undefined> {
 export default async function Home() {
   const [c, reviews] = await Promise.all([getCompany(), getReviews()]);
 
-  const siteName = c.nameAr || "الشريحه جوال";
-  const logoUrl = c.logo
-    ? c.logo.startsWith("http")
-      ? c.logo
-      : `${BACKEND}${c.logo}`
-    : "";
+  const siteName = "بنده للشرايح";
+  const logoUrl = SITE_URL + "/banda.svg";
 
   // Organization structured data
   const orgJsonLd = {
@@ -161,30 +157,17 @@ export default async function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
       />
-      <main className="min-h-screen bg-white">
-        {/* 1. Hero Section (Keeping hero2.png as requested) */}
+      <main dir="rtl" className="min-h-screen bg-white">
         <HeroSection />
-
-        {/* 2. Official Telecom Operators Showcase */}
         <PartnersSection />
-
-        {/* 5. Most Demanded / Top Selling Products */}
         <MostDemandedSection />
-
-        {/* 7. Brand / Category Products Showcase */}
         <HomeCategorySections />
-
-        {/* 8. Official Trust & Saudi Business Center Verification */}
-        <OfficialTrustSection company={c} />
-
-        {/* 9. Verified Customer Reviews & Testimonials */}
         <CustomerReviews initialReviews={reviews} />
-
-        {/* 10. Frequently Asked Questions (FAQ) */}
         <FaqSection />
-
-        {/* 11. Order Tracking */}
-        <OrderAndSupportSection />
+        <div className="mx-auto grid max-w-7xl items-center gap-6 px-4 py-10 lg:grid-cols-2 lg:px-8">
+          <OrderAndSupportSection />
+          <OfficialTrustSection company={c} />
+        </div>
       </main>
     </>
   );

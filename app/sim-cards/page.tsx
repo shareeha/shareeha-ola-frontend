@@ -1,14 +1,14 @@
-﻿import StoreUpdates from "../components/StoreUpdates";
+import StoreUpdates from "../components/StoreUpdates";
 import SimCardsClient from "./SimCardsClient";
 import type { Product } from "../components/products/types";
 import { sortProducts } from "../lib/sortProducts";
 import type { Metadata } from "next";
 
 import { SITE_URL } from "@/app/lib/storefront";
-const SITE_NAME = "الشريحه جوال";
+const SITE_NAME = "بنده للشرايح";
 
 export const metadata: Metadata = {
-  title: `شرائح الاتصال | ${SITE_NAME}`,
+  title: "شرائح الاتصال",
   description:
     "اختر شريحتك المناسبة من جميع شركات الاتصالات السعودية: STC وموبايلي وزين وفيرجن وسلام. تمتع باتصال سريع وتغطية قوية في كل مكان.",
   alternates: {
@@ -106,4 +106,5 @@ export default async function SimCardsPage() {
     </>
   );
 }
+
 

@@ -91,14 +91,14 @@ export default function ProductBreadcrumbs({ product }: ProductBreadcrumbsProps)
           <button
             onClick={() => router.back()}
             title="الرجوع للخلف"
-            className="flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-slate-50 border border-slate-200/80 text-[#01226B] hover:bg-[#01226B] hover:text-white transition-all shrink-0 ml-1 shadow-2xs cursor-pointer"
+            className="flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-slate-50 border border-slate-200/80 text-[#1B2026] hover:bg-[#1B2026] hover:text-white transition-all shrink-0 ml-1 shadow-2xs cursor-pointer"
           >
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
 
           <Link
             href="/"
-            className="flex items-center gap-1 hover:text-[#005AAD] transition-colors shrink-0"
+            className="flex items-center gap-1 hover:text-[#086880] transition-colors shrink-0"
           >
             <Home className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
             <span className="hidden sm:inline">الرئيسية</span>
@@ -108,7 +108,7 @@ export default function ProductBreadcrumbs({ product }: ProductBreadcrumbsProps)
 
           <Link
             href={category.href}
-            className="hover:text-[#005AAD] transition-colors shrink-0 font-medium"
+            className="hover:text-[#086880] transition-colors shrink-0 font-medium"
           >
             {category.label}
           </Link>
@@ -122,7 +122,7 @@ export default function ProductBreadcrumbs({ product }: ProductBreadcrumbsProps)
 
           <ChevronLeft className="w-3 h-3 text-slate-400 shrink-0" />
 
-          <span className="font-bold text-[#01226B] truncate max-w-[130px] sm:max-w-[260px]">
+          <span className="font-bold text-[#1B2026] truncate max-w-[130px] sm:max-w-[260px]">
             {product.name}
           </span>
         </div>
@@ -133,7 +133,7 @@ export default function ProductBreadcrumbs({ product }: ProductBreadcrumbsProps)
           {/* Share Button */}
           <button
             onClick={handleShare}
-            className="relative flex items-center gap-1 px-2.5 py-1.5 rounded-lg sm:rounded-xl bg-white border border-slate-200/80 text-slate-700 hover:text-[#005AAD] hover:border-[#02B9FA] transition-all text-[11px] sm:text-xs font-semibold shadow-2xs cursor-pointer"
+            className="relative flex items-center gap-1 px-2.5 py-1.5 rounded-lg sm:rounded-xl bg-white border border-slate-200/80 text-slate-700 hover:text-[#086880] hover:border-[#10ACD2] transition-all text-[11px] sm:text-xs font-semibold shadow-2xs cursor-pointer"
             title="مشاركة الرابط"
           >
             {copied ? (

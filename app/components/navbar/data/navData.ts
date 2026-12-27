@@ -1,4 +1,4 @@
-﻿export interface NavChild {
+export interface NavChild {
   label: string;
   href: string;
 }
@@ -16,6 +16,7 @@ export interface NavItem {
 }
 
 export const navItems: NavItem[] = [
+  { label: "الرئيسية", href: "/" },
   { label: "شرائح إلكترونية", href: "/sim-cards" },
   { label: "راوترات", href: "/routers" },
 ];

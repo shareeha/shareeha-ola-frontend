@@ -152,12 +152,12 @@ function Row({
   return (
     <div
       className={`flex items-start justify-between gap-4 py-3 ${
-        bold ? "mt-2 border-t border-[#284064]/10 pt-4" : ""
+        bold ? "mt-2 border-t border-[#1B2026]/10 pt-4" : ""
       }`}
     >
-      <span className="text-xs sm:text-sm text-[#60758E] shrink-0">{label}</span>
+      <span className="text-xs sm:text-sm text-[#526970] shrink-0">{label}</span>
       <span
-        className={`min-w-0 break-words text-left text-[#284064] ${
+        className={`min-w-0 break-words text-left text-[#1B2026] ${
           bold ? "text-base sm:text-lg font-bold" : "text-xs sm:text-sm font-semibold"
         }`}
         dir={ltr ? "ltr" : undefined}
@@ -178,10 +178,10 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section className="rounded-2xl border border-[#284064]/10 bg-white p-5 sm:p-6 shadow-xs">
+    <section className="rounded-2xl border border-[#1B2026]/10 bg-white p-5 sm:p-6 shadow-xs">
       <div className="mb-4 flex items-center gap-2.5">
-        <Icon className="h-[18px] w-[18px] text-[#60758E]" aria-hidden="true" />
-        <h2 className="text-base font-bold text-[#284064]">{title}</h2>
+        <Icon className="h-[18px] w-[18px] text-[#526970]" aria-hidden="true" />
+        <h2 className="text-base font-bold text-[#1B2026]">{title}</h2>
       </div>
       {children}
     </section>
@@ -190,7 +190,7 @@ function Section({
 
 function Spinner() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#F6F8FC]">
+    <div className="min-h-screen flex items-center justify-center bg-[#f2fafb]">
       <span className="w-8 h-8 border-2 border-[#0A1C29]/15 border-t-[#0A1C29] rounded-full animate-spin inline-block" />
     </div>
   );
@@ -294,10 +294,10 @@ function OrderDetailInner() {
 
   if (error || !order) {
     return (
-      <div className="min-h-screen bg-[#F6F8FC] flex flex-col items-center justify-center gap-4 px-4" dir="rtl">
-        <CircleAlert className="h-10 w-10 text-[#60758E]" aria-hidden="true" />
-        <p className="text-base font-bold text-[#284064]">{error || "الطلب غير موجود"}</p>
-        <Link href="/account?tab=orders" className="text-sm font-semibold underline underline-offset-2 text-[#284064]">
+      <div className="min-h-screen bg-[#f2fafb] flex flex-col items-center justify-center gap-4 px-4" dir="rtl">
+        <CircleAlert className="h-10 w-10 text-[#526970]" aria-hidden="true" />
+        <p className="text-base font-bold text-[#1B2026]">{error || "الطلب غير موجود"}</p>
+        <Link href="/account?tab=orders" className="text-sm font-semibold underline underline-offset-2 text-[#1B2026]">
           العودة لطلباتي
         </Link>
       </div>
@@ -337,31 +337,31 @@ function OrderDetailInner() {
       ? "bg-amber-50 text-amber-700 border-amber-200"
       : order.status === "confirmed" || order.status === "delivered"
       ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-      : "bg-blue-50 text-blue-700 border-blue-200";
+      : "bg-cyan-50 text-cyan-700 border-cyan-200";
 
   return (
-    <main className="min-h-[70vh] bg-[#F6F8FC] text-[#284064] pb-16" dir="rtl">
+    <main className="min-h-[70vh] bg-[#f2fafb] text-[#1B2026] pb-16" dir="rtl">
       <div className="mx-auto max-w-6xl px-4 py-7 sm:px-6 sm:py-10 lg:py-12">
         {/* Back Link */}
         <Link
           href="/account?tab=orders"
-          className="mb-6 inline-flex items-center gap-2 rounded-lg text-sm font-semibold text-[#60758E] transition-colors hover:text-[#284064]"
+          className="mb-6 inline-flex items-center gap-2 rounded-lg text-sm font-semibold text-[#526970] transition-colors hover:text-[#1B2026]"
         >
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
           العودة لطلباتي
         </Link>
 
         {/* Top Order Header */}
-        <header className="mb-7 flex flex-wrap items-start justify-between gap-4 sm:mb-8 bg-white p-5 sm:p-6 rounded-2xl border border-[#284064]/10 shadow-xs">
+        <header className="mb-7 flex flex-wrap items-start justify-between gap-4 sm:mb-8 bg-white p-5 sm:p-6 rounded-2xl border border-[#1B2026]/10 shadow-xs">
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-xl sm:text-2xl font-bold">تفاصيل وتتبع الطلب</h1>
             </div>
-            <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-[#60758E] sm:text-sm">
+            <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-[#526970] sm:text-sm">
               <span>
-                رقم الطلب: <bdi className="font-bold text-[#01226B] font-mono">#{order.orderId}</bdi>
+                رقم الطلب: <bdi className="font-bold text-[#086c80] font-mono">#{order.orderId}</bdi>
               </span>
-              <span className="h-3 w-px bg-[#284064]/15" aria-hidden="true" />
+              <span className="h-3 w-px bg-[#1B2026]/15" aria-hidden="true" />
               <time dateTime={order.createdAt}>{fmtDate(order.createdAt)}</time>
             </div>
           </div>
@@ -380,20 +380,20 @@ function OrderDetailInner() {
           className={`mb-6 rounded-2xl border p-5 sm:p-7 shadow-xs ${
             order.status === "cancelled"
               ? "border-red-200 bg-gradient-to-b from-red-50/70 to-white"
-              : "border-[#284064]/10 bg-white"
+              : "border-[#1B2026]/10 bg-white"
           }`}
         >
           <div className="flex items-start gap-3">
             <span
               className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
-                order.status === "cancelled" ? "bg-red-100 text-red-600" : "bg-[#F6F8FC] text-[#60758E]"
+                order.status === "cancelled" ? "bg-red-100 text-red-600" : "bg-[#f2fafb] text-[#526970]"
               }`}
             >
               {order.status === "cancelled" ? <CircleAlert className="h-5 w-5" /> : <Truck className="h-5 w-5" />}
             </span>
             <div className="flex-1">
               <div className="flex items-center gap-2 flex-wrap">
-                <h2 id="tracking-title" className={`text-base font-bold ${order.status === "cancelled" ? "text-red-900" : "text-[#01226B]"}`}>
+                <h2 id="tracking-title" className={`text-base font-bold ${order.status === "cancelled" ? "text-red-900" : "text-[#086c80]"}`}>
                   {order.status === "cancelled" ? "تم إلغاء هذا الطلب" : "مراحل مسار الشحنة"}
                 </h2>
                 {order.status === "cancelled" && (
@@ -404,7 +404,7 @@ function OrderDetailInner() {
               </div>
               <p
                 className={`mt-1 text-sm leading-relaxed ${
-                  order.status === "cancelled" ? "text-red-700" : "text-[#60758E]"
+                  order.status === "cancelled" ? "text-red-700" : "text-[#526970]"
                 }`}
                 role="status"
               >
@@ -415,7 +415,7 @@ function OrderDetailInner() {
 
           {/* Stepper Progress Bar */}
           {order.status !== "cancelled" && (
-            <ol aria-label="مراحل الطلب" className="mt-7 grid grid-cols-4 border-t border-[#284064]/[0.07] pt-6 sm:mt-6">
+            <ol aria-label="مراحل الطلب" className="mt-7 grid grid-cols-4 border-t border-[#1B2026]/[0.07] pt-6 sm:mt-6">
               {steps.map(({ title, icon: Icon }, index) => {
                 const complete = index < currentStep || order.status === "delivered";
                 const active = index === currentStep;
@@ -425,21 +425,21 @@ function OrderDetailInner() {
                       <span
                         aria-hidden="true"
                         className={`absolute right-1/2 top-[18px] h-px w-full ${
-                          index < currentStep ? "bg-[#01226B]" : "bg-[#E4EAF2]"
+                          index < currentStep ? "bg-[#086c80]" : "bg-[#E4EAF2]"
                         }`}
                       />
                     )}
                     <span
                       className={`relative z-[1] flex h-9 w-9 items-center justify-center rounded-full border-4 border-white ${
-                        complete || active ? "bg-[#01226B] text-white" : "bg-[#EEF2F7] text-[#71839B]"
+                        complete || active ? "bg-[#086c80] text-white" : "bg-[#EEF2F7] text-[#71839B]"
                       }`}
                     >
                       {complete ? <Check className="h-3.5 w-3.5" /> : <Icon className="h-3.5 w-3.5" />}
                     </span>
-                    <span className={`mt-2 px-1 text-[11px] leading-tight sm:text-sm ${active || complete ? "font-bold text-[#01226B]" : "text-[#60758E]"}`}>
+                    <span className={`mt-2 px-1 text-[11px] leading-tight sm:text-sm ${active || complete ? "font-bold text-[#086c80]" : "text-[#526970]"}`}>
                       {title}
                     </span>
-                    <span className="mt-1 text-[10px] text-[#60758E] sm:text-xs">
+                    <span className="mt-1 text-[10px] text-[#526970] sm:text-xs">
                       {complete ? "مكتمل ✓" : active ? "المرحلة الحالية" : "قادمًا"}
                     </span>
                   </li>
@@ -450,23 +450,23 @@ function OrderDetailInner() {
 
           {/* Detailed Shipment Waybill Banner if available */}
           {trackingNumber && (
-            <div className="mt-6 pt-5 border-t border-gray-100 bg-gradient-to-r from-blue-50/70 to-indigo-50/40 border border-blue-200/80 rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="mt-6 pt-5 border-t border-gray-100 bg-gradient-to-r from-cyan-50/70 to-cyan-50/40 border border-cyan-200/80 rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div className="flex items-center gap-3.5">
-                <div className="w-12 h-12 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+                <div className="w-12 h-12 rounded-xl bg-[#08758c] text-white flex items-center justify-center shrink-0 shadow-sm">
                   <Truck className="w-6 h-6" />
                 </div>
                 <div>
-                  <span className="text-xs text-blue-900 font-semibold block">
+                  <span className="text-xs text-cyan-900 font-semibold block">
                     شركة الشحن المسؤولة: <strong>{shippingCompany || "الشحن السريع"}</strong>
                   </span>
                   <div className="flex items-center gap-2 mt-1">
                     <span className="text-xs font-bold text-gray-700">رقم البوليصة:</span>
-                    <span className="text-base font-mono font-black text-blue-950 bg-white/80 border border-blue-200 px-2.5 py-0.5 rounded-lg" dir="ltr">
+                    <span className="text-base font-mono font-black text-cyan-950 bg-white/80 border border-cyan-200 px-2.5 py-0.5 rounded-lg" dir="ltr">
                       {trackingNumber}
                     </span>
                     <button
                       onClick={() => handleCopyTracking(trackingNumber)}
-                      className="p-1.5 text-blue-700 hover:text-blue-900 bg-white/60 hover:bg-white border border-blue-200 rounded-lg transition"
+                      className="p-1.5 text-cyan-700 hover:text-cyan-900 bg-white/60 hover:bg-white border border-cyan-200 rounded-lg transition"
                       title="نسخ رقم البوليصة"
                     >
                       {copiedTrack ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
@@ -482,7 +482,7 @@ function OrderDetailInner() {
                     href={trackingUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl transition shadow-xs"
+                    className="inline-flex items-center gap-2 bg-[#08758c] hover:bg-cyan-700 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl transition shadow-xs"
                   >
                     <span>تتبع الشحنة مباشرة</span>
                     <ExternalLink className="w-4 h-4" />
@@ -508,12 +508,12 @@ function OrderDetailInner() {
                   <span>تم إلغاء منتجات هذا الطلب من قبل الإدارة</span>
                 </div>
               )}
-              <div className="divide-y divide-[#284064]/[0.07]">
+              <div className="divide-y divide-[#1B2026]/[0.07]">
                 {items.map((item, i) => {
                   const imgUrl = resolveImg(item.image);
                   return (
                     <div key={i} className="flex items-start gap-4 py-4 first:pt-1 last:pb-0">
-                      <div className="relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#284064]/[0.06] bg-[#F6F8FC] sm:h-20 sm:w-20">
+                      <div className="relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#1B2026]/[0.06] bg-[#f2fafb] sm:h-20 sm:w-20">
                         {imgUrl ? (
                           <Image
                             src={imgUrl}
@@ -525,7 +525,7 @@ function OrderDetailInner() {
                             unoptimized
                           />
                         ) : (
-                          <Package className="h-7 w-7 text-[#8BA8D2]" aria-hidden="true" />
+                          <Package className="h-7 w-7 text-[#bfd8de]" aria-hidden="true" />
                         )}
                         {order.status === "cancelled" && (
                           <div className="absolute inset-x-0 bottom-0 bg-red-600 text-white text-[9px] font-bold text-center py-0.5">
@@ -545,11 +545,11 @@ function OrderDetailInner() {
                           )}
                         </div>
                         <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-                          <p className="text-xs text-[#60758E]">
-                            الكمية: {item.quantity} <span className="mx-1.5 text-[#8BA8D2]">·</span> {fmtMoney(item.price)} ر.س للقطعة
+                          <p className="text-xs text-[#526970]">
+                            الكمية: {item.quantity} <span className="mx-1.5 text-[#bfd8de]">·</span> {fmtMoney(item.price)} ر.س للقطعة
                           </p>
-                          <p className={`text-sm font-bold tabular-nums ${order.status === "cancelled" ? "line-through text-gray-400" : "text-[#01226B]"}`}>
-                            {fmtMoney(item.price * item.quantity)} <span className="text-xs font-normal text-[#60758E]">ر.س</span>
+                          <p className={`text-sm font-bold tabular-nums ${order.status === "cancelled" ? "line-through text-gray-400" : "text-[#086c80]"}`}>
+                            {fmtMoney(item.price * item.quantity)} <span className="text-xs font-normal text-[#526970]">ر.س</span>
                           </p>
                         </div>
                       </div>
@@ -562,7 +562,7 @@ function OrderDetailInner() {
             {/* Tracking Timeline & Status History */}
             {order.statusHistory && order.statusHistory.length > 0 && (
               <Section title="سجل التتبع وتحديثات الحالة" icon={History}>
-                <div className="relative pl-2 pr-4 border-r-2 border-blue-100 space-y-5 py-2 mr-2">
+                <div className="relative pl-2 pr-4 border-r-2 border-cyan-100 space-y-5 py-2 mr-2">
                   {order.statusHistory.map((item, index) => {
                     const isLatest = index === order.statusHistory!.length - 1;
                     return (
@@ -570,12 +570,12 @@ function OrderDetailInner() {
                         {/* Dot on the vertical line */}
                         <div
                           className={`absolute -right-[23px] top-1 w-3.5 h-3.5 rounded-full border-2 border-white ring-2 ${
-                            isLatest ? "bg-blue-600 ring-blue-300" : "bg-gray-300 ring-gray-100"
+                            isLatest ? "bg-[#08758c] ring-cyan-300" : "bg-gray-300 ring-gray-100"
                           }`}
                         />
                         <div className="flex-1">
                           <div className="flex items-center justify-between gap-2 flex-wrap">
-                            <span className={`text-xs font-bold ${isLatest ? "text-blue-900 font-black" : "text-gray-700"}`}>
+                            <span className={`text-xs font-bold ${isLatest ? "text-cyan-900 font-black" : "text-gray-700"}`}>
                               {STATUS_LABEL[item.status] || item.status}
                             </span>
                             <span className="text-[11px] text-gray-400 flex items-center gap-1" dir="ltr">
@@ -599,12 +599,12 @@ function OrderDetailInner() {
               <Section title="بيانات التوصيل والشحن" icon={MapPin}>
                 {address && (
                   <div className="mb-3">
-                    <p className="mb-1 text-xs text-[#60758E]">عنوان التوصيل المسجل</p>
+                    <p className="mb-1 text-xs text-[#526970]">عنوان التوصيل المسجل</p>
                     <p className="text-sm font-semibold leading-relaxed text-gray-800">{address}</p>
                   </div>
                 )}
                 {order.shipping?.companyName && (
-                  <div className={address ? "border-t border-[#284064]/[0.07] pt-2" : ""}>
+                  <div className={address ? "border-t border-[#1B2026]/[0.07] pt-2" : ""}>
                     <Row label="شركة الشحن" value={order.shipping.companyName} />
                     <Row label="تكلفة الشحن" value={isFree ? "شحن مجاني" : `${fmtMoney(shippingPrice)} ر.س`} />
                     {order.shipping.deliveryMinDays != null && order.shipping.deliveryMaxDays != null && (
@@ -621,7 +621,7 @@ function OrderDetailInner() {
             {/* Customer Details */}
             {(order.customer || order.whatsapp || order.nationalId) && (
               <Section title="بيانات المستلم" icon={UserRound}>
-                <div className="divide-y divide-[#284064]/[0.07]">
+                <div className="divide-y divide-[#1B2026]/[0.07]">
                   {order.customer && <Row label="اسم العميل" value={order.customer} />}
                   {order.whatsapp && <Row label="رقم الجوال / واتساب" value={order.whatsapp} ltr />}
                   {order.nationalId && <Row label="رقم الهوية / الإقامة" value={order.nationalId} ltr />}
@@ -633,14 +633,14 @@ function OrderDetailInner() {
           {/* Right Summary Column */}
           <aside className="min-w-0 lg:sticky lg:top-24 space-y-4">
             <Section title="ملخص الحساب والدفع" icon={ReceiptText}>
-              <div className="mb-4 flex items-center justify-between rounded-xl bg-[#F6F8FC] px-4 py-3 text-xs sm:text-sm font-medium">
-                <span className="text-[#60758E]">نظام السداد</span>
-                <span className="font-bold text-[#01226B]">
+              <div className="mb-4 flex items-center justify-between rounded-xl bg-[#f2fafb] px-4 py-3 text-xs sm:text-sm font-medium">
+                <span className="text-[#526970]">نظام السداد</span>
+                <span className="font-bold text-[#086c80]">
                   {isInstallment ? "تقسيط دفعات ميسرة" : "دفع فوري كامل"}
                 </span>
               </div>
               {isInstallment && (
-                <div className="mb-3 border-b border-[#284064]/[0.07] pb-3 space-y-1">
+                <div className="mb-3 border-b border-[#1B2026]/[0.07] pb-3 space-y-1">
                   {!!order.months && <Row label="مدة التقسيط" value={`${order.months} أشهر`} />}
                   {order.monthlyPayment != null && (
                     <Row label="القسط الشهري" value={`${fmtMoney(order.monthlyPayment)} ر.س`} />

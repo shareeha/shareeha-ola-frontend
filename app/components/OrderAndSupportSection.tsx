@@ -12,12 +12,15 @@ interface RecentOrder {
 }
 
 export default function OrderAndSupportSection({
+  standalone = false,
   whatsapp,
   phone,
 }: {
+  standalone?: boolean;
   whatsapp?: string;
   phone?: string;
 }) {
+  const Heading = standalone ? 'h1' : 'h3';
   const router = useRouter();
   const [orderQuery, setOrderQuery] = useState("");
   const [loading, setLoading] = useState(false);
@@ -105,21 +108,21 @@ export default function OrderAndSupportSection({
   };
 
   return (
-    <section dir="rtl" className="w-full py-8 sm:py-14 bg-slate-50/70 border-t border-slate-200/80">
-      <div className="max-w-xl mx-auto px-4 sm:px-6">
+    <section dir="rtl" className={standalone ? "w-full" : "w-full py-6 rounded-3xl bg-[#e7f7fa]"}>
+      <div className={standalone ? "w-full" : "max-w-xl mx-auto px-4 sm:px-6"}>
         
         {/* Order Tracker Card */}
         <div className="p-5 sm:p-7 rounded-2xl sm:rounded-3xl bg-white border border-slate-200/90 shadow-2xs text-center flex flex-col items-center transition-all">
           
-          <div className="w-11 h-11 rounded-2xl bg-slate-100 text-slate-800 flex items-center justify-center mb-3">
+          <div className="w-11 h-11 rounded-2xl bg-[#ddf6fb] text-[#08758c] flex items-center justify-center mb-3">
             <Truck className="w-5 h-5" />
           </div>
 
-          <h3 className="text-base sm:text-lg font-black text-slate-900 mb-1">
-            تتبع حالة شحنتك وطلبك
-          </h3>
+          <Heading className="text-lg sm:text-xl font-extrabold text-[#1B2026] mb-2">
+            تتبّع طلبك من بنده للشرايح
+          </Heading>
           <p className="text-xs text-gray-500 mb-5 leading-relaxed max-w-md">
-            أدخل رقم الطلب أو رقم الجوال لمعرفة تفاصيل الشحنة وخط سير التوصيل فوراً
+            أدخل رقم الطلب أو رقم الجوال لمعرفة آخر تحديث لشحنتك.
           </p>
 
           <form onSubmit={handleSubmit} className="w-full max-w-md">
@@ -127,7 +130,7 @@ export default function OrderAndSupportSection({
               <div className="relative flex-1">
                 <input
                   type="text"
-                  placeholder="أدخل رقم الطلب (مثال: #12345) أو رقم الجوال"
+                  aria-label="رقم الطلب أو رقم الجوال" placeholder="رقم الطلب أو رقم الجوال"
                   value={orderQuery}
                   onChange={(e) => {
                     setOrderQuery(e.target.value);
@@ -142,7 +145,7 @@ export default function OrderAndSupportSection({
               <button
                 type="submit"
                 disabled={loading}
-                className="px-6 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-all shadow-2xs hover:shadow-xs disabled:opacity-50 cursor-pointer shrink-0"
+                className="px-6 py-2.5 rounded-xl bg-[#08758c] hover:bg-[#075a6b] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-all shadow-2xs hover:shadow-xs disabled:opacity-50 cursor-pointer shrink-0"
               >
                 {loading ? (
                   <>
@@ -201,3 +204,4 @@ export default function OrderAndSupportSection({
     </section>
   );
 }
+

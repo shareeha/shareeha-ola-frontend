@@ -182,13 +182,13 @@ function OtpInputs({
           onChange={(e) => handleChange(i, e.target.value)}
           onKeyDown={(e) => handleKeyDown(i, e)}
           onFocus={(e) => e.target.select()}
-          style={{ borderRadius: 0 }}
+          style={{ borderRadius: 12 }}
           className={`w-11 sm:w-12 h-13 sm:h-14 text-center text-xl sm:text-2xl font-bold border-2 transition-all focus:outline-none ${
             error
               ? "border-red-400 bg-red-50 text-red-600 shadow-sm"
               : digit
-              ? "border-[#01226B] bg-[#01226B]/5 text-[#01226B]"
-              : "border-[#8BA8D2] focus:border-[#01226B] focus:ring-1 focus:ring-[#02B9FA]"
+              ? "border-[#086c80] bg-[#086c80]/5 text-[#086c80]"
+              : "border-[#bfd8de] focus:border-[#10ACD2] focus:outline-none focus:ring-2 focus:ring-[#10ACD2]/20"
           } ${disabled ? "opacity-60 cursor-not-allowed" : ""}`}
         />
       ))}
@@ -245,11 +245,11 @@ function Field({
         onKeyDown={onKeyDown}
         placeholder={placeholder}
         dir={dir}
-        style={{ borderRadius: 0 }}
+        style={{ borderRadius: 12 }}
         className={`w-full px-4 py-3 border text-sm focus:outline-none transition-colors ${
           error
             ? "border-red-400 bg-red-50"
-            : "border-[#8BA8D2] focus:border-[#01226B]"
+            : "border-[#bfd8de] focus:border-[#10ACD2] focus:outline-none focus:ring-2 focus:ring-[#10ACD2]/20"
         }`}
       />
       {error && <p className="text-xs text-red-500">{error}</p>}
@@ -278,13 +278,13 @@ function Btn({
   const styles =
     variant === "primary"
       ? "text-white"
-      : "border text-[#01226B] bg-white";
+      : "border text-[#086c80] bg-white";
   return (
     <button
       type={type}
       onClick={onClick}
       disabled={disabled || loading}
-      style={{ borderRadius: 0, ...(variant === "primary" ? { background: "var(--color-2)" } : { borderColor: "var(--color-4)" }) }}
+      style={{ borderRadius: 12, ...(variant === "primary" ? { background: "#08758c" } : { borderColor: "#cee3e8" }) }}
       className={`${base} ${styles}`}
     >
       {loading ? <Spinner /> : children}
@@ -536,15 +536,15 @@ function RegisterForm({
     return (
       <div className="space-y-6">
         <div className="flex flex-col items-center text-center space-y-2">
-          <div className="w-14 h-14 rounded-full bg-[#01226B]/10 text-[#01226B] flex items-center justify-center mb-1">
+          <div className="w-14 h-14 rounded-full bg-[#086c80]/10 text-[#086c80] flex items-center justify-center mb-1">
             <Mail className="w-7 h-7" />
           </div>
-          <p className="text-lg font-bold text-[#01226B]">تحقق من بريدك الإلكتروني</p>
+          <p className="text-lg font-bold text-[#086c80]">تحقق من بريدك الإلكتروني</p>
           <p className="text-xs text-gray-500">
             أدخل رمز التحقق المكوّن من 6 أرقام المرسل إلى:
           </p>
           <div className="inline-flex items-center gap-2.5 px-3 py-1.5 bg-gray-50 border border-gray-200 mt-1">
-            <span className="text-sm font-semibold text-[#01226B]" dir="ltr">{email}</span>
+            <span className="text-sm font-semibold text-[#086c80]" dir="ltr">{email}</span>
             <button
               type="button"
               onClick={() => {
@@ -552,7 +552,7 @@ function RegisterForm({
                 setResendSuccess("");
                 setOtpError("");
               }}
-              className="text-xs text-[#005AAD] hover:text-[#01226B] font-medium underline inline-flex items-center gap-1 transition-colors"
+              className="text-xs text-[#085769] hover:text-[#086c80] font-medium underline inline-flex items-center gap-1 transition-colors"
               title="تعديل البيانات"
             >
               <Pencil className="w-3 h-3" />
@@ -595,7 +595,7 @@ function RegisterForm({
               setResendSuccess("");
               setOtpError("");
             }}
-            className="text-[#01226B] hover:text-[#005AAD] font-medium transition-colors inline-flex items-center gap-1"
+            className="text-[#086c80] hover:text-[#085769] font-medium transition-colors inline-flex items-center gap-1"
           >
             <span>تعديل البيانات</span>
           </button>
@@ -609,7 +609,7 @@ function RegisterForm({
               type="button"
               onClick={handleResend}
               disabled={loading}
-              className="text-[#01226B] hover:text-[#005AAD] font-semibold transition-colors underline disabled:opacity-50"
+              className="text-[#086c80] hover:text-[#085769] font-semibold transition-colors underline disabled:opacity-50"
             >
               لم يصلك الرمز؟ إعادة الإرسال
             </button>
@@ -654,9 +654,9 @@ function RegisterForm({
             onChange={(e) => handleFieldChange(name, e.target.value)}
             onBlur={(e) => handleBlur(name, e.target.value)}
             placeholder={extra?.placeholder}
-            style={{ borderRadius: 0 }}
+            style={{ borderRadius: 12 }}
             className={`w-full px-4 py-3 border text-sm focus:outline-none transition-colors ${extra?.suffix ? "pr-10" : ""} ${
-              err ? "border-red-400 bg-red-50" : "border-[#8BA8D2] focus:border-[#01226B]"
+              err ? "border-red-400 bg-red-50" : "border-[#bfd8de] focus:border-[#10ACD2] focus:outline-none focus:ring-2 focus:ring-[#10ACD2]/20"
             }`}
           />
           {/* suffix slot (e.g. show/hide password button) */}
@@ -689,7 +689,7 @@ function RegisterForm({
   return (
     <div className="space-y-4">
       {hasSentOtpBefore && (
-        <div className="bg-slate-50 border border-slate-200 p-3 flex items-center justify-between gap-3 text-xs text-[#01226B]">
+        <div className="bg-slate-50 border border-slate-200 p-3 flex items-center justify-between gap-3 text-xs text-[#086c80]">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
             <span className="font-medium">جارٍ تعديل بيانات الحساب.</span>
@@ -697,7 +697,7 @@ function RegisterForm({
           <button
             type="button"
             onClick={() => { setStep("otp"); setOtpError(""); }}
-            className="font-bold text-[#01226B] hover:text-[#005AAD] underline transition-colors inline-flex items-center gap-1"
+            className="font-bold text-[#086c80] hover:text-[#085769] underline transition-colors inline-flex items-center gap-1"
           >
             <span>العودة لإدخال الرمز</span>
             <ArrowLeft className="w-3.5 h-3.5" />
@@ -743,7 +743,7 @@ function RegisterForm({
             <button
               type="button"
               onClick={() => onSwitchToLogin(email)}
-              className="px-3 py-1.5 bg-[#01226B] text-white font-medium hover:bg-[#005AAD] transition-colors text-xs inline-flex items-center gap-1.5"
+              className="px-3 py-1.5 bg-[#086c80] text-white font-medium hover:bg-[#085769] transition-colors text-xs inline-flex items-center gap-1.5"
             >
               <span>الانتقال لتسجيل الدخول بهذا البريد</span>
               <ArrowLeft className="w-3.5 h-3.5" />
@@ -942,8 +942,8 @@ function LoginForm({
           <CheckCircle2 className="w-7 h-7" />
         </div>
         <div>
-          <p className="font-semibold text-base" style={{ color: "var(--color-2)" }}>تم تغيير كلمة المرور</p>
-          <p className="text-sm mt-1" style={{ color: "var(--color-3)" }}>يمكنك الآن تسجيل الدخول بكلمة المرور الجديدة</p>
+          <p className="font-semibold text-base" style={{ color: "#08758c" }}>تم تغيير كلمة المرور</p>
+          <p className="text-sm mt-1" style={{ color: "#526970" }}>يمكنك الآن تسجيل الدخول بكلمة المرور الجديدة</p>
         </div>
         <Btn onClick={() => { setEmail(forgotEmail); setStep("login"); setForgotEmail(""); setOtp(["","","","","",""]); setNewPassword(""); }}>
           العودة لتسجيل الدخول
@@ -957,17 +957,17 @@ function LoginForm({
     return (
       <div className="space-y-6">
         <div className="flex flex-col items-center text-center space-y-2">
-          <div className="w-14 h-14 rounded-full bg-[#01226B]/10 text-[#01226B] flex items-center justify-center mb-1">
+          <div className="w-14 h-14 rounded-full bg-[#086c80]/10 text-[#086c80] flex items-center justify-center mb-1">
             <Mail className="w-7 h-7" />
           </div>
-          <p className="text-lg font-bold text-[#01226B]">تحقق من بريدك الإلكتروني</p>
+          <p className="text-lg font-bold text-[#086c80]">تحقق من بريدك الإلكتروني</p>
           <p className="text-xs text-gray-500">أرسلنا رمز تحقق لإعادة تعيين كلمة المرور إلى:</p>
           <div className="inline-flex items-center gap-2.5 px-3 py-1.5 bg-gray-50 border border-gray-200 mt-1">
-            <span className="text-sm font-semibold text-[#01226B]" dir="ltr">{maskedForgotEmail}</span>
+            <span className="text-sm font-semibold text-[#086c80]" dir="ltr">{maskedForgotEmail}</span>
             <button
               type="button"
               onClick={() => { setStep("forgot-email"); setResendSuccess(""); setOtpError(""); }}
-              className="text-xs text-[#005AAD] hover:text-[#01226B] font-medium underline inline-flex items-center gap-1 transition-colors"
+              className="text-xs text-[#085769] hover:text-[#086c80] font-medium underline inline-flex items-center gap-1 transition-colors"
               title="تغيير البريد"
             >
               <Pencil className="w-3 h-3" />
@@ -1003,9 +1003,9 @@ function LoginForm({
               onChange={(e) => { setNewPassword(e.target.value); setNewPasswordError(""); }}
               onKeyDown={(e) => e.key === "Enter" && !loading && handleForgotVerify()}
               placeholder="6 أحرف على الأقل"
-              style={{ borderRadius: 0 }}
+              style={{ borderRadius: 12 }}
               className={`w-full px-4 py-3 border text-sm focus:outline-none transition-colors pr-10 ${
-                newPasswordError ? "border-red-400 bg-red-50" : "border-[#8BA8D2] focus:border-[#01226B]"
+                newPasswordError ? "border-red-400 bg-red-50" : "border-[#bfd8de] focus:border-[#10ACD2] focus:outline-none focus:ring-2 focus:ring-[#10ACD2]/20"
               }`}
             />
             <button
@@ -1038,7 +1038,7 @@ function LoginForm({
           <button
             type="button"
             onClick={() => { setStep("forgot-email"); setResendSuccess(""); setOtp(["","","","","",""]); setOtpError(""); setNewPassword(""); }}
-            className="text-[#01226B] hover:text-[#005AAD] font-medium transition-colors"
+            className="text-[#086c80] hover:text-[#085769] font-medium transition-colors"
           >
             تغيير البريد
           </button>
@@ -1052,7 +1052,7 @@ function LoginForm({
               type="button"
               onClick={handleResendForgot}
               disabled={loading}
-              className="text-[#01226B] hover:text-[#005AAD] font-semibold transition-colors underline disabled:opacity-50"
+              className="text-[#086c80] hover:text-[#085769] font-semibold transition-colors underline disabled:opacity-50"
             >
               لم يصلك الرمز؟ إعادة الإرسال
             </button>
@@ -1071,8 +1071,8 @@ function LoginForm({
     return (
       <div className="space-y-5">
         <div>
-          <p className="text-base font-semibold" style={{ color: "var(--color-2)" }}>نسيت كلمة المرور؟</p>
-          <p className="text-sm mt-1" style={{ color: "var(--color-3)" }}>أدخل بريدك الإلكتروني وسنرسل لك رمز تحقق لإعادة التعيين</p>
+          <p className="text-base font-semibold" style={{ color: "#08758c" }}>نسيت كلمة المرور؟</p>
+          <p className="text-sm mt-1" style={{ color: "#526970" }}>أدخل بريدك الإلكتروني وسنرسل لك رمز تحقق لإعادة التعيين</p>
         </div>
 
         <Field
@@ -1096,7 +1096,7 @@ function LoginForm({
         <button
           onClick={() => { setStep("login"); setForgotEmail(""); setForgotEmailError(""); }}
           className="w-full text-sm transition-colors text-center hover:opacity-70"
-          style={{ color: "var(--color-3)" }}
+          style={{ color: "#526970" }}
         >
           العودة لتسجيل الدخول
         </button>
@@ -1135,7 +1135,7 @@ function LoginForm({
           <button
             type="button"
             onClick={() => { setStep("forgot-email"); setForgotEmail(email); }}
-            className="text-xs text-[#01226B] hover:text-[#005AAD] transition-colors font-medium"
+            className="text-xs text-[#086c80] hover:text-[#085769] transition-colors font-medium"
           >
             نسيت كلمة السر؟
           </button>
@@ -1149,9 +1149,9 @@ function LoginForm({
             onChange={(e) => { setPassword(e.target.value); setError(""); }}
             onKeyDown={(e) => e.key === "Enter" && !loading && handleLogin()}
             placeholder="••••••••"
-            style={{ borderRadius: 0 }}
+            style={{ borderRadius: 12 }}
             className={`w-full px-4 py-3 border text-sm focus:outline-none transition-colors pr-10 ${
-              error ? "border-red-400 bg-red-50" : "border-[#8BA8D2] focus:border-[#01226B]"
+              error ? "border-red-400 bg-red-50" : "border-[#bfd8de] focus:border-[#10ACD2] focus:outline-none focus:ring-2 focus:ring-[#10ACD2]/20"
             }`}
           />
           <button
@@ -1253,30 +1253,30 @@ function AuthPageInner() {
 
   if (!initialized) return (
     <div className="min-h-screen bg-white flex items-center justify-center">
-      <span className="w-8 h-8 border-2 border-[#005AAD]/20 border-t-[#005AAD] rounded-full animate-spin inline-block" />
+      <span className="w-8 h-8 border-2 border-[#085769]/20 border-t-[#085769] rounded-full animate-spin inline-block" />
     </div>
   );
   if (user) return null;
 
   return (
-    <div className="min-h-screen bg-white flex flex-col items-center justify-center px-4 py-16" dir="rtl">
-      <div className="w-full max-w-[460px]">
+    <div className="min-h-[80svh] bg-gradient-to-b from-[#e5f8fc] to-[#f8fcfd] flex flex-col items-center justify-center px-3 py-7 sm:py-12" dir="rtl">
+      <div className="w-full max-w-[490px] rounded-[26px] border border-[#d5eaee] bg-white px-5 py-7 sm:p-9 shadow-[0_12px_45px_#11627a12]">
 
         {/* Logo */}
-        <div className="flex flex-col items-center mb-8 gap-3">
+        <div className="flex flex-col items-center mb-6 gap-3">
           <Image
-            src="/logo.webp"
-            alt="الشريحه جوال"
-            width={260}
-            height={104}
-            className="object-contain h-24 w-auto"
+            src="/banda.svg"
+            alt="بنده للشرايح"
+            width={110}
+            height={88}
+            className="object-contain h-[72px] sm:h-[84px] w-auto"
             priority
           />
-          <h1 className="text-xl font-bold" style={{ color: "var(--color-2)" }}>أهلًا بك في متجر الشريحه جوال</h1>
+          <h1 className="text-lg sm:text-xl font-extrabold text-center text-[#1B2026]">أهلًا بك في بنده للشرايح</h1>
         </div>
 
         {/* Tabs */}
-        <div className="flex border-b mb-6" style={{ borderColor: "var(--color-4)" }}>
+        <div className="flex rounded-2xl bg-[#edf7f9] p-1 mb-6">
           {(["login", "register"] as Tab[]).map((t) => (
             <button
               key={t}
@@ -1284,10 +1284,10 @@ function AuthPageInner() {
                 if (t === "login") handleRegisterStateChange({ step: "form" });
                 setTab(t);
               }}
-              className="flex-1 py-3 text-sm font-semibold transition-colors border-b-2 -mb-px"
-              style={tab === t
-                ? { borderColor: "var(--color-2)", color: "var(--color-2)" }
-                : { borderColor: "transparent", color: "var(--color-3)" }
+              className="flex-1 py-3 text-sm font-semibold transition-colors rounded-xl"
+              aria-pressed={tab === t} style={tab === t
+                ? { background: "#fff", color: "#086c80", boxShadow: "0 2px 8px #1261761a" }
+                : { borderColor: "transparent", color: "#526970" }
               }
             >
               {t === "login" ? "تسجيل الدخول" : "إنشاء حساب"}

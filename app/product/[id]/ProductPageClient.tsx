@@ -29,6 +29,7 @@ export default function ProductPageClient({
   relatedProducts = [],
 }: ProductPageClientProps) {
   const router = useRouter();
+  const [qty, setQty] = useState(1);
   const [addedToCart, setAddedToCart] = useState(false);
   const addItem = useCartStore((s) => s.addItem);
   const showPopup = useCartPopupStore((s) => s.show);
@@ -134,34 +135,11 @@ export default function ProductPageClient({
     timerRef.current = setTimeout(() => setAddedToCart(false), 2500);
   };
 
-  // ── شراء مباشر: يضيف المنتج للسلة ويتوجه للشيك أوت مباشرة لإتمام الدفع ──
-  const handleDirectCheckout = (qty: number = 1) => {
-    if (!product.inStock) return;
-    
-    addItem(product, qty);
-    try {
-      sessionStorage.setItem("checkout_single_product_id", product._id);
-      pushAddToCart({
-        currency: "SAR",
-        value: finalPrice * qty,
-        items: [
-          {
-            item_id: String(product._id),
-            item_name: product.name,
-            price: finalPrice,
-            quantity: qty,
-            item_brand: product.brand,
-            item_category: product.category,
-          },
-        ],
-      });
-    } catch {}
 
-    router.push("/checkout");
-  };
+
 
   return (
-    <main className="min-h-screen bg-white pb-20 lg:pb-16" dir="rtl">
+    <main className="min-h-screen bg-white pb-28 lg:pb-16" dir="rtl">
       
       {/* Background Ambient Glow */}
       <div 
@@ -177,21 +155,22 @@ export default function ProductPageClient({
         <ProductBreadcrumbs product={product} />
 
         {/* Product Showcase (Desktop 2-Column Grid) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-10 items-start">
           
           {/* Images Section (الصورة بعرض الكارد) */}
-          <div className="lg:col-span-5 xl:col-span-5">
+          <div className="lg:col-span-5 lg:sticky lg:top-28">
             <ProductImages product={product} images={allImages} />
           </div>
 
-          {/* Product Info Section (الزرارين: أضف للسلة + شراء مباشر) */}
-          <div className="lg:col-span-7 xl:col-span-7">
+
+          <div className="lg:col-span-7 min-w-0 px-1 lg:px-6">
             <ProductInfo
+              qty={qty} setQty={setQty}
               product={product}
               company={company}
               addedToCart={addedToCart}
               onAddToCart={handleAddToCart}
-              onDirectCheckout={handleDirectCheckout}
+
             />
           </div>
 
@@ -211,10 +190,13 @@ export default function ProductPageClient({
       <ProductMobileBar
         product={product}
         addedToCart={addedToCart}
-        onAddToCart={() => handleAddToCart(1)}
-        onDirectCheckout={() => handleDirectCheckout(1)}
+        qty={qty} setQty={setQty} onAddToCart={() => handleAddToCart(qty)}
+        
       />
 
     </main>
   );
 }
+
+
+

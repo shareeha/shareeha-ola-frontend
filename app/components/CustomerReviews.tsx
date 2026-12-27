@@ -192,7 +192,7 @@ export default function CustomerReviews({ initialReviews }: { initialReviews?: R
   return (
     <section 
       dir="rtl" 
-      className="w-full py-10 sm:py-16 bg-gradient-to-b from-white via-slate-50/50 to-white relative overflow-hidden"
+      className="w-full py-10 sm:py-16 bg-[#f8fbfc] relative overflow-hidden"
     >
       {/* Ambient background light */}
       <div className="absolute top-1/3 right-1/4 w-96 h-96 bg-amber-100/20 rounded-full blur-3xl pointer-events-none -z-10" />
@@ -203,12 +203,12 @@ export default function CustomerReviews({ initialReviews }: { initialReviews?: R
         {/* Top Header & Rating Overview */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-8 sm:mb-12">
           <div>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200/80 mb-2.5">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-[#40AFCD]/40 mb-2.5">
               <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-              <span className="text-xs font-bold text-amber-900">آراء العملاء</span>
+              <span className="text-xs font-bold text-[#076e85]">آراء العملاء</span>
             </div>
-            <h2 className="text-xl sm:text-2xl lg:text-3xl font-black text-[#01226B]">
-              ماذا يقول عملاؤنا عن الشريحه جوال؟
+            <h2 className="text-xl sm:text-2xl lg:text-3xl font-black text-[#1B2026]">
+              تجاربكم مع بندا
             </h2>
             <p className="text-gray-500 text-xs sm:text-sm mt-1 max-w-xl">
               اقرأ آراء العملاء أو شاركنا تجربتك.
@@ -218,7 +218,7 @@ export default function CustomerReviews({ initialReviews }: { initialReviews?: R
           {/* Score card & Add review button */}
           <div className="flex flex-wrap items-center gap-3 self-start lg:self-auto">
             {reviews.length > 0 ? <div className="flex items-center gap-3 bg-white p-2.5 px-4 rounded-2xl border border-slate-200/80 shadow-xs">
-              <span className="text-2xl sm:text-3xl font-black text-[#01226B] tabular-nums">
+              <span className="text-2xl sm:text-3xl font-black text-[#1B2026] tabular-nums">
                 {avg}
               </span>
               <div>
@@ -234,7 +234,7 @@ export default function CustomerReviews({ initialReviews }: { initialReviews?: R
             <button
               type="button"
               onClick={() => setShowModal(true)}
-              className="px-4 py-3 rounded-2xl bg-[#01226B] hover:bg-[#005AAD] text-white text-xs sm:text-sm font-bold shadow-xs hover:shadow-md transition-all flex items-center gap-2 cursor-pointer shrink-0"
+              className="px-4 py-3 rounded-2xl bg-[#1B2026] hover:bg-[#076e85] text-white text-xs sm:text-sm font-bold shadow-xs hover:shadow-md transition-all flex items-center gap-2 cursor-pointer shrink-0"
             >
               <Plus className="w-4 h-4 text-[#02D3FF]" />
               <span>أضف تقييمك</span>
@@ -302,11 +302,11 @@ export default function CustomerReviews({ initialReviews }: { initialReviews?: R
                       {/* Card Bottom: User & Shield */}
                       <div className="pt-3.5 border-t border-slate-100 flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-gradient-to-br from-[#01226B] to-[#02B9FA] text-white font-black text-xs flex items-center justify-center shrink-0 shadow-2xs">
+                          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-gradient-to-br from-[#1B2026] to-[#10ACD2] text-white font-black text-xs flex items-center justify-center shrink-0 shadow-2xs">
                             {r.name.trim().charAt(0).toUpperCase()}
                           </div>
                           <div className="min-w-0">
-                            <h4 className="text-xs sm:text-sm font-bold text-[#01226B] truncate">
+                            <h4 className="text-xs sm:text-sm font-bold text-[#1B2026] truncate">
                               {r.name}
                             </h4>
                             <span className="text-[9px] sm:text-[10px] text-gray-400 block truncate">
@@ -344,7 +344,7 @@ export default function CustomerReviews({ initialReviews }: { initialReviews?: R
                   type="button"
                   onClick={() => setCurrentIndex(i)}
                   className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
-                    i === currentIndex ? "w-6 bg-[#005AAD]" : "w-1.5 bg-slate-200 hover:bg-slate-300"
+                    i === currentIndex ? "w-6 bg-[#076e85]" : "w-1.5 bg-slate-200 hover:bg-slate-300"
                   }`}
                   aria-label={`انتقال للشريحة ${i + 1}`}
                 />
@@ -356,7 +356,7 @@ export default function CustomerReviews({ initialReviews }: { initialReviews?: R
               <button
                 type="button"
                 onClick={handlePrev}
-                className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-gray-700 hover:text-[#005AAD] hover:border-[#02B9FA] transition-all cursor-pointer shadow-2xs hover:shadow-xs"
+                className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-gray-700 hover:text-[#076e85] hover:border-[#10ACD2] transition-all cursor-pointer shadow-2xs hover:shadow-xs"
                 aria-label="التقييم السابق"
               >
                 <ChevronRight className="w-4 h-4" />
@@ -365,7 +365,7 @@ export default function CustomerReviews({ initialReviews }: { initialReviews?: R
               <button
                 type="button"
                 onClick={handleNext}
-                className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-gray-700 hover:text-[#005AAD] hover:border-[#02B9FA] transition-all cursor-pointer shadow-2xs hover:shadow-xs"
+                className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-gray-700 hover:text-[#076e85] hover:border-[#10ACD2] transition-all cursor-pointer shadow-2xs hover:shadow-xs"
                 aria-label="التقييم التالي"
               >
                 <ChevronLeft className="w-4 h-4" />
@@ -399,8 +399,8 @@ export default function CustomerReviews({ initialReviews }: { initialReviews?: R
             </button>
 
             <div className="flex items-center gap-2 mb-2">
-              <MessageSquare className="w-5 h-5 text-[#005AAD]" />
-              <h3 className="text-base sm:text-lg font-black text-[#01226B]">
+              <MessageSquare className="w-5 h-5 text-[#076e85]" />
+              <h3 className="text-base sm:text-lg font-black text-[#1B2026]">
                 شاركنا تجربتك وتقييمك
               </h3>
             </div>
@@ -418,7 +418,7 @@ export default function CustomerReviews({ initialReviews }: { initialReviews?: R
                   placeholder="مثال: عبد العزيز الشمري"
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-gray-800 outline-none focus:border-[#02B9FA] transition-colors"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-gray-800 outline-none focus:border-[#10ACD2] transition-colors"
                   required
                 />
               </div>
@@ -430,7 +430,7 @@ export default function CustomerReviews({ initialReviews }: { initialReviews?: R
                 <select
                   value={form.city}
                   onChange={(e) => setForm({ ...form, city: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-gray-800 outline-none focus:border-[#02B9FA] transition-colors"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-gray-800 outline-none focus:border-[#10ACD2] transition-colors"
                 >
                   {SAUDI_CITIES.map((c) => (
                     <option key={c} value={c}>{c}</option>
@@ -444,7 +444,7 @@ export default function CustomerReviews({ initialReviews }: { initialReviews?: R
                 </label>
                 <div className="flex items-center gap-3 p-2 bg-slate-50 rounded-xl border border-slate-100">
                   <Stars rating={form.rating} interactive size={22} onRate={(s) => setForm({ ...form, rating: s })} />
-                  <span className="text-xs font-bold text-[#005AAD]">({form.rating} من 5 نجوم)</span>
+                  <span className="text-xs font-bold text-[#076e85]">({form.rating} من 5 نجوم)</span>
                 </div>
               </div>
 
@@ -457,7 +457,7 @@ export default function CustomerReviews({ initialReviews }: { initialReviews?: R
                   value={form.comment}
                   onChange={(e) => setForm({ ...form, comment: e.target.value })}
                   rows={4}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-gray-800 outline-none focus:border-[#02B9FA] transition-colors resize-none"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-gray-800 outline-none focus:border-[#10ACD2] transition-colors resize-none"
                   required
                 />
               </div>
@@ -466,7 +466,7 @@ export default function CustomerReviews({ initialReviews }: { initialReviews?: R
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="flex-1 py-2.5 rounded-xl bg-[#01226B] hover:bg-[#005AAD] text-white text-xs font-bold shadow-xs hover:shadow-sm transition-all disabled:opacity-50 cursor-pointer"
+                  className="flex-1 py-2.5 rounded-xl bg-[#1B2026] hover:bg-[#076e85] text-white text-xs font-bold shadow-xs hover:shadow-sm transition-all disabled:opacity-50 cursor-pointer"
                 >
                   {submitting ? "جاري الإرسال..." : "إرسال التقييم"}
                 </button>

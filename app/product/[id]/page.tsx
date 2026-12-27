@@ -74,7 +74,7 @@ export async function generateMetadata({
     };
   }
 
-  const siteName = company.nameAr || "الشريحه جوال";
+  const siteName = "بندا";
   const productName = product.name;
 
   const parts: string[] = [];
@@ -154,7 +154,7 @@ export default async function ProductPage({
     id
   );
 
-  const siteName = company.nameAr || "الشريحه جوال";
+  const siteName = "بندا";
   const price = product?.salePrice || product?.originalPrice || product?.price || 0;
   const rawImg = product?.images?.[0] || product?.image || "";
   const imageUrl = localProductImage(rawImg)

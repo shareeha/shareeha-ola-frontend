@@ -21,7 +21,7 @@ export default function MobileMenu({ items, isOpen, onClose, pathname }: MobileM
       style={{ boxShadow: "0 20px 60px rgba(0,0,0,0.12)" }}
     >
       {/* Green top accent */}
-      <div className="h-1 w-full bg-[#01226B]" />
+      <div className="h-1 w-full bg-[#10ACD2]" />
 
       {/* Close button row */}
       <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100">
@@ -29,7 +29,7 @@ export default function MobileMenu({ items, isOpen, onClose, pathname }: MobileM
         <button
           onClick={onClose}
           aria-label="إغلاق"
-          className="w-9 h-9 rounded-full bg-gray-100 hover:bg-[#F6F8FC] hover:text-[#01226B] text-gray-500 flex items-center justify-center transition-colors"
+          className="w-9 h-9 rounded-full bg-gray-100 hover:bg-[#E6F8FC] hover:text-[#1B2026] text-gray-500 flex items-center justify-center transition-colors"
         >
           <X className="w-4 h-4" />
         </button>
@@ -47,8 +47,8 @@ export default function MobileMenu({ items, isOpen, onClose, pathname }: MobileM
               onClick={onClose}
               className={`flex items-center justify-between w-full px-4 py-3 rounded-xl text-sm font-bold transition-all duration-200 ${
                 isActive
-                  ? "bg-[#01226B] text-white shadow-sm shadow-[#01226B]/20"
-                  : "bg-gray-50 text-gray-700 hover:bg-[#F6F8FC] hover:text-[#01226B]"
+                  ? "bg-[#1B2026] text-white shadow-sm shadow-[#1B2026]/20"
+                  : "bg-gray-50 text-gray-700 hover:bg-[#E6F8FC] hover:text-[#1B2026]"
               }`}
               style={{ transitionDelay: isOpen ? `${i * 50}ms` : "0ms" }}
             >

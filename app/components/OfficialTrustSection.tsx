@@ -18,11 +18,11 @@ interface OfficialTrustSectionProps {
 
 export default function OfficialTrustSection({ company }: OfficialTrustSectionProps) {
   const verifyUrl = company?.bcLink || "https://eauthenticate.qrsipodllbjslinesiv.com/certificate-details/0000009809/1.INQ.1795133653.iSK5R4Xk4w8B.kKV7xcL9p-5Aj9LjuV6Ahzq7qSEwCGSpBZ998kiU";
-  const storeName = company?.nameAr || company?.crName || "مؤسسة الشريحه جوال";
+  const storeName = company?.nameAr || company?.crName || "بنده للشرائح";
   const regNumber = company?.bcNumber || company?.crNumber || "0000009809";
 
   return (
-    <section dir="rtl" className="w-full py-5 sm:py-7 bg-white">
+    <section dir="rtl" className="w-full py-6 rounded-3xl bg-[#1B2026]">
       <div className="max-w-xl mx-auto px-4">
         
         {/* Simple & Clean Official Trust Card */}

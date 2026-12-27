@@ -1,6 +1,6 @@
 {
-  "name": "الشريحه جوال",
-  "short_name": "الشريحه جوال",
+  "name": "بنده للشرائح",
+  "short_name": "بنده للشرائح",
   "icons": [
     {
       "src": "/web-app-manifest-192x192.png",

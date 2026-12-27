@@ -37,7 +37,7 @@ export default function AdminNavbar({ onMenuClick }: { onMenuClick: () => void }
         </button>
         <Image
             src="/logo.webp"
-            alt="الشريحه جوال"
+            alt="بنده للشرايح"
             width={140}
             height={56}
             sizes="140px"

@@ -99,8 +99,8 @@ export function getOperatorInfo(brand?: string, name?: string): OperatorInfo {
   }
 
   return {
-    name: brand || "الشريحه جوال",
-    nameAr: brand || "الشريحه جوال",
+    name: brand || "بنده للشرائح",
+    nameAr: brand || "بنده للشرائح",
     logo: null,
     accentColor: "#01226B",
     badgeBg: "bg-slate-50",

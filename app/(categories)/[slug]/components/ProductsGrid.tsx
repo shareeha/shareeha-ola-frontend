@@ -25,7 +25,7 @@ function SkeletonCard() {
         <div className="h-3 animate-pulse rounded-full w-1/2 bg-gray-100" />
         <div className="h-4 animate-pulse rounded-full w-3/4 bg-gray-100" />
       </div>
-      <div className="h-10 animate-pulse mx-3 mb-3 rounded-xl bg-[#DCEFE8]" />
+      <div className="h-10 animate-pulse mx-3 mb-3 rounded-xl bg-[#e5f8fc]" />
     </div>
   );
 }
@@ -41,7 +41,7 @@ export default function ProductsGrid({ products, total, loading, page, onPageCha
 
   if (loading) {
     return (
-      <div className="grid grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4 lg:gap-5">
+      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
         {Array.from({ length: 6 }).map((_, i) => <SkeletonCard key={i} />)}
       </div>
     );
@@ -57,17 +57,17 @@ export default function ProductsGrid({ products, total, loading, page, onPageCha
         <motion.div
           animate={{ y: [0, -8, 0] }}
           transition={{ duration: 2, repeat: Infinity }}
-          className="w-24 h-24 rounded-3xl bg-[#DCEFE8] flex items-center justify-center text-5xl border border-[#DCEFE8]"
+          className="w-24 h-24 rounded-3xl bg-[#e5f8fc] flex items-center justify-center text-5xl border border-[#e5f8fc]"
         >
           {emoji}
         </motion.div>
         <div>
           <p className="text-gray-800 text-lg font-black mb-1.5">لا توجد منتجات مطابقة</p>
-          <p className="text-gray-400 text-sm">جرب تغيير الفلاتر أو مسحها</p>
+          <p className="text-gray-400 text-sm">تصفّح باقي الأقسام لاختيار منتج آخر</p>
         </div>
         <Link
           href="/"
-          className="text-sm font-bold text-[#47A557] hover:text-[#47A557]/80 flex items-center gap-1.5 bg-[#47A557]/10 border border-[#47A557]/20 px-5 py-2.5 rounded-full transition-all"
+          className="text-sm font-bold text-[#08758c] hover:text-[#08758c]/80 flex items-center gap-1.5 bg-[#08758c]/10 border border-[#08758c]/20 px-5 py-2.5 rounded-full transition-all"
         >
           <IoArrowForward size={14} />
           العودة للرئيسية
@@ -78,7 +78,7 @@ export default function ProductsGrid({ products, total, loading, page, onPageCha
 
   return (
     <>
-      <div className="grid grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4 lg:gap-5">
+      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
         <AnimatePresence mode="wait">
           {paginated.map((p, i) => (
             <motion.div
@@ -99,13 +99,13 @@ export default function ProductsGrid({ products, total, loading, page, onPageCha
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
-          className="flex justify-center items-center gap-2 mt-10"
+          className="flex justify-center items-center gap-1 sm:gap-2 mt-10 flex-wrap"
           dir="rtl"
         >
           <button
             onClick={() => goTo(Math.max(1, page - 1))}
             disabled={page === 1}
-            className="flex items-center gap-1.5 px-2 sm:px-4 py-2.5 rounded-xl text-xs font-bold transition-all disabled:opacity-30 bg-[#DCEFE8] border border-[#47A557]/20 text-[#47A557] hover:bg-[#47A557] hover:text-white"
+            className="flex items-center gap-1.5 px-2 sm:px-4 py-2.5 rounded-xl text-xs font-bold transition-all disabled:opacity-30 bg-[#e5f8fc] border border-[#08758c]/20 text-[#08758c] hover:bg-[#08758c] hover:text-white"
           >
             <IoArrowForward size={13} />
             السابق
@@ -117,8 +117,8 @@ export default function ProductsGrid({ products, total, loading, page, onPageCha
               onClick={() => goTo(n)}
               className={`w-7 sm:w-10 h-10 rounded-xl text-xs font-black transition-all ${
                 page === n
-                  ? "bg-[#47A557] text-white shadow-md shadow-[#47A557]/30 scale-110"
-                  : "bg-gray-50 border border-gray-200 text-gray-600 hover:border-[#47A557]/40 hover:text-[#47A557]"
+                  ? "bg-[#08758c] text-white shadow-md shadow-[#08758c]/30 scale-110"
+                  : "bg-gray-50 border border-gray-200 text-gray-600 hover:border-[#08758c]/40 hover:text-[#08758c]"
               }`}
             >
               {n}
@@ -128,7 +128,7 @@ export default function ProductsGrid({ products, total, loading, page, onPageCha
           <button
             onClick={() => goTo(Math.min(totalPages, page + 1))}
             disabled={page === totalPages}
-            className="flex items-center gap-1.5 px-2 sm:px-4 py-2.5 rounded-xl text-xs font-bold transition-all disabled:opacity-30 bg-[#DCEFE8] border border-[#47A557]/20 text-[#47A557] hover:bg-[#47A557] hover:text-white"
+            className="flex items-center gap-1.5 px-2 sm:px-4 py-2.5 rounded-xl text-xs font-bold transition-all disabled:opacity-30 bg-[#e5f8fc] border border-[#08758c]/20 text-[#08758c] hover:bg-[#08758c] hover:text-white"
           >
             التالي
             <IoArrowBack size={13} />
@@ -138,3 +138,4 @@ export default function ProductsGrid({ products, total, loading, page, onPageCha
     </>
   );
 }
+

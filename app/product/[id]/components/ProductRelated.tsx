@@ -19,10 +19,10 @@ export default function ProductRelated({ products }: ProductRelatedProps) {
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2.5 mb-5 sm:mb-6">
         <div>
           <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-sky-50 border border-sky-200/80 mb-1.5">
-            <Sparkles className="w-3 h-3 text-[#02B9FA]" />
-            <span className="text-[11px] font-bold text-[#005AAD]">باقات مختارة لك</span>
+            <Sparkles className="w-3 h-3 text-[#10ACD2]" />
+            <span className="text-[11px] font-bold text-[#086880]">باقات مختارة لك</span>
           </div>
-          <h2 className="text-lg sm:text-xl font-bold text-[#01226B]">
+          <h2 className="text-lg sm:text-xl font-bold text-[#1B2026]">
             باقات وعروض مشابهة قد تناسبك
           </h2>
           <p className="text-[11px] sm:text-xs text-slate-500 mt-0.5">
@@ -33,7 +33,7 @@ export default function ProductRelated({ products }: ProductRelatedProps) {
         <Link
           href="/all-products"
           prefetch={false}
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#005AAD] hover:text-[#01226B] transition-colors py-1 self-start sm:self-auto"
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#086880] hover:text-[#1B2026] transition-colors py-1 self-start sm:self-auto"
         >
           <span>مشاهدة كل الباقات</span>
           <ArrowLeft className="w-3.5 h-3.5" />

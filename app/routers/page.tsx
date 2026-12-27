@@ -3,12 +3,12 @@ import RoutersClient from "./RoutersClient";
 import type { Metadata } from "next";
 
 import { SITE_URL } from "@/app/lib/storefront";
-const SITE_NAME = "الشريحه جوال";
+const SITE_NAME = "بنده للشرايح";
 
 export const metadata: Metadata = {
-  title: `الراوترات وأجهزة الإنترنت | ${SITE_NAME}`,
+  title: "الراوترات وأجهزة الإنترنت",
   description:
-    "تسوق أفضل الراوترات وأجهزة الإنترنت بأسرع سرعات وأقوى تغطية لمنزلك ومكتبك من الشريحه جوال.",
+    "تسوق أفضل الراوترات وأجهزة الإنترنت بأسرع سرعات وأقوى تغطية لمنزلك ومكتبك من بنده للشرايح.",
   alternates: {
     canonical: `${SITE_URL}/routers`,
   },
@@ -76,4 +76,5 @@ export default async function RoutersPage() {
     </>
   );
 }
+
 

@@ -1,97 +1,52 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { ShoppingCart, Check, Zap } from "lucide-react";
+import Image from "next/image";
+import { useEffect, useState } from "react";
+import { Minus, Plus, ShoppingBag } from "lucide-react";
 import type { Product } from "../../../components/products/types";
 import { fmt } from "./productUtils";
 
-interface ProductMobileBarProps {
+interface Props {
   product: Product;
+  qty: number;
+  setQty: React.Dispatch<React.SetStateAction<number>>;
   addedToCart: boolean;
   onAddToCart: () => void;
-  onDirectCheckout: () => void;
 }
 
-export default function ProductMobileBar({
-  product,
-  addedToCart,
-  onAddToCart,
-  onDirectCheckout,
-}: ProductMobileBarProps) {
-  const originalPrice = product.originalPrice || product.price || 0;
-  const salePrice = product.salePrice && product.salePrice > 0 ? product.salePrice : undefined;
-  const finalPrice = salePrice != null && salePrice < originalPrice ? salePrice : originalPrice;
-
+export default function ProductMobileBar({product, qty, setQty, addedToCart, onAddToCart}: Props) {
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const update = () => setVisible(window.scrollY > 100);
+    update();
+    window.addEventListener("scroll", update, {passive: true});
+    return () => window.removeEventListener("scroll", update);
+  }, []);
+  const original = product.originalPrice || product.price || 0;
+  const price = product.salePrice && product.salePrice > 0 && product.salePrice < original ? product.salePrice : original;
+  const soldOut = product.inStock === false;
+  if (!visible) return null;
   return (
-    <div
-      className="fixed bottom-0 left-0 right-0 z-40 lg:hidden border-t border-slate-200/90 bg-white/95 backdrop-blur-xl shadow-[0_-8px_30px_rgba(0,0,0,0.08)]"
-      dir="rtl"
-    >
-      <div className="max-w-xl mx-auto px-3.5 py-2.5 flex items-center justify-between gap-3">
-        
-        {/* السعر والضريبة */}
-        <div className="flex flex-col min-w-0">
-          <span className="text-[10px] text-slate-500 font-medium truncate max-w-[110px]">
-            {product.name}
-          </span>
-          <div className="flex items-baseline gap-1">
-            <span className="text-lg font-black text-slate-900 font-mono tabular-nums">
-              {fmt(finalPrice)}
-            </span>
-            <span className="text-[11px] font-black text-[#4f2892]">
-              ريال
-            </span>
-          </div>
-          <span className="text-[9px] text-slate-400 font-medium leading-none">
-            شامل الضريبة
-          </span>
+    <div dir="rtl" role="group" aria-label="الشراء السريع" className="product-quick-bar fixed inset-x-0 bottom-0 z-[60] border-t border-[#eee] bg-white px-[11px] pt-2 pb-[calc(9px+env(safe-area-inset-bottom))] shadow-[0_-3px_12px_#00000009] lg:hidden">
+      <div className="mb-2 flex min-h-9 items-center justify-between gap-2">
+        <div aria-live="polite" className="flex flex-wrap items-center gap-1.5 text-[13px]">
+          <strong className="inline-flex items-center gap-0.5 font-extrabold text-[#c8102e]">
+            {fmt(price * qty)}
+            <Image src="/money-icon.webp" alt="ريال سعودي" width={16} height={15} style={{filter:"brightness(0) saturate(100%) invert(15%) sepia(92%) saturate(4150%) hue-rotate(342deg) brightness(86%)"}}/>
+          </strong>
+          {price < original && <del className="inline-flex items-center gap-0.5 text-xs text-gray-500">
+            {fmt(original * qty)}<Image src="/money-icon.webp" alt="ريال سعودي" width={15} height={14} className="opacity-60"/>
+          </del>}
         </div>
-
-        {/* الزرارين: أضف للسلة + شراء مباشر */}
-        <div className="flex items-center gap-1.5 shrink-0">
-          {product.inStock === false ? (
-            <div className="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-400 text-xs font-bold select-none">
-              نفذت الكمية
-            </div>
-          ) : (
-            <>
-              {/* 1. أضف للسلة */}
-              <motion.button
-                whileTap={{ scale: 0.95 }}
-                onClick={onAddToCart}
-                className={`flex items-center justify-center gap-1 px-3 py-2 rounded-xl font-bold text-xs transition-all shadow-xs cursor-pointer ${
-                  addedToCart
-                    ? "bg-emerald-600 text-white"
-                    : "bg-[#4f2892] hover:bg-[#3f1d77] text-white"
-                }`}
-              >
-                {addedToCart ? (
-                  <>
-                    <Check className="w-3.5 h-3.5 stroke-[2.5]" />
-                    <span>تمت الإضافة</span>
-                  </>
-                ) : (
-                  <>
-                    <ShoppingCart className="w-3.5 h-3.5 stroke-[2.2]" />
-                    <span>السلة</span>
-                  </>
-                )}
-              </motion.button>
-
-              {/* 2. شراء مباشر */}
-              <motion.button
-                whileTap={{ scale: 0.95 }}
-                onClick={onDirectCheckout}
-                className="flex items-center justify-center gap-1 px-3.5 py-2 rounded-xl font-black text-xs bg-[#01226B] hover:bg-[#005AAD] text-white shadow-xs cursor-pointer"
-              >
-                <Zap className="w-3.5 h-3.5 text-[#02D3FF] fill-[#02D3FF]" />
-                <span>شراء مباشر</span>
-              </motion.button>
-            </>
-          )}
-        </div>
-
+        {!soldOut && <div className="flex shrink-0 items-center rounded-[9px] border border-[#ddd] text-sm text-[#252525] [&>button]:grid [&>button]:size-[34px] [&>button]:place-items-center">
+          <button aria-label="زيادة كمية الشريط" onClick={() => setQty(q => q + 1)}><Plus size={18} strokeWidth={1.5}/></button>
+          <span className="min-w-7 text-center">{qty}</span>
+          <button aria-label="تقليل كمية الشريط" disabled={qty <= 1} className="disabled:opacity-50" onClick={() => setQty(q => Math.max(1,q - 1))}><Minus size={18} strokeWidth={1.5}/></button>
+        </div>}
       </div>
+      <button disabled={soldOut || addedToCart} onClick={onAddToCart} className="flex h-10 w-full items-center justify-center gap-1.5 rounded-full bg-[#508faa] text-[13px] font-semibold text-white disabled:bg-slate-500">
+        <ShoppingBag size={17}/>{soldOut ? "نفدت الكمية" : addedToCart ? "تمت الإضافة" : "إضافة للسلة"}
+      </button>
     </div>
   );
 }

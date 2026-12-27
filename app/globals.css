@@ -339,3 +339,19 @@ input, textarea, select {
 [data-spec-group-title="true"] {
   color: #01226B !important;
 }
+
+@media (max-width: 1023px) {
+  body:has(nav[aria-label="التنقل السريع"]) {
+    padding-bottom: calc(68px + env(safe-area-inset-bottom));
+  }
+  body:has(nav[aria-label="التنقل السريع"]) .fixed.bottom-5.right-4 {
+    bottom: calc(80px + env(safe-area-inset-bottom));
+  }
+}
+
+
+@media (max-width: 1023px) {
+  body:has(.product-quick-bar) .fixed.bottom-5.right-4 {
+    bottom: calc(112px + env(safe-area-inset-bottom));
+  }
+}

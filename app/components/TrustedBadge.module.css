@@ -209,3 +209,15 @@
   .widget { left: 16px; }
   .card { left: 0; }
 }
+
+@media (max-width: 1023px) {
+  body:has(nav[aria-label="التنقل السريع"]) .widget {
+    bottom: calc(80px + env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 1023px) {
+  body:has(.product-quick-bar) .widget {
+    bottom: calc(112px + env(safe-area-inset-bottom));
+  }
+}

@@ -3,12 +3,12 @@ import AllProductsClient from "./AllProductsClient";
 import type { Metadata } from "next";
 
 import { SITE_URL } from "@/app/lib/storefront";
-const SITE_NAME = "الشريحه جوال";
+const SITE_NAME = "بنده للشرايح";
 
 export const metadata: Metadata = {
-  title: `جميع الشرائح والمنتجات | ${SITE_NAME}`,
+  title: "جميع الشرائح والمنتجات",
   description:
-    "تصفح جميع شرائح الاتصال وباقات الإنترنت بأفضل الأسعار من الشريحه جوال. STC وموبايلي وزين وفيرجن وسلام.",
+    "تصفح جميع شرائح الاتصال وباقات الإنترنت بأفضل الأسعار من بنده للشرايح. STC وموبايلي وزين وفيرجن وسلام.",
   alternates: {
     canonical: `${SITE_URL}/all-products`,
   },
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
     url: `${SITE_URL}/all-products`,
     title: `جميع الشرائح والمنتجات | ${SITE_NAME}`,
     description:
-      "تصفح جميع شرائح الاتصال وباقات الإنترنت بأفضل الأسعار من الشريحه جوال.",
+      "تصفح جميع شرائح الاتصال وباقات الإنترنت بأفضل الأسعار من بنده للشرايح.",
     siteName: SITE_NAME,
     locale: "ar_SA",
   },
@@ -57,7 +57,7 @@ export default async function AllProductsPage({ searchParams }: {
     "@context": "https://schema.org",
     "@type": "ItemList",
     name: "جميع المنتجات والشرائح",
-    description: "تصفح كافة شرائح الاتصال وأجهزة الراوتر والإنترنت المتاحة في الشريحه جوال",
+    description: "تصفح كافة شرائح الاتصال وأجهزة الراوتر والإنترنت المتاحة في بنده للشرايح",
     numberOfItems: grid.total,
     itemListElement: products.slice(0, 30).map((p, idx) => ({
       "@type": "ListItem",
@@ -81,4 +81,5 @@ export default async function AllProductsPage({ searchParams }: {
     </>
   );
 }
+
 

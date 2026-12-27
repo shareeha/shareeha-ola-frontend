@@ -91,7 +91,7 @@ export async function POST(req: NextRequest) {
   const formattedPhone = (whatsapp ?? "-").replace(/^(\+966|966)/, "0");
 
   const text = [
-    `🛒 متجر الشريحه جوال لبيع الشرائح`,
+    `🛒 متجر بنده للشرائح`,
     `🔖 Order ID: #${orderId}`,
     ``,
     `💲 Total Amount: ${total} SAR`,

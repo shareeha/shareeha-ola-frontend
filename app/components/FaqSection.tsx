@@ -39,17 +39,17 @@ export default function FaqSection() {
   };
 
   return (
-    <section dir="rtl" className="w-full py-8 sm:py-14 bg-white relative">
-      <div className="max-w-3xl mx-auto px-4 sm:px-6">
+    <section dir="rtl" className="w-full py-8 sm:py-14 bg-[#eff9fb] relative">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-[1fr_2fr] gap-5">
         
         {/* Header */}
-        <div className="text-center mb-7 sm:mb-10">
+        <div className="text-right lg:pt-4">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-bold mb-2.5">
             <HelpCircle className="w-3.5 h-3.5 text-slate-500" />
-            <span>إجابات فورية</span>
+            <span>مركز المساعدة</span>
           </div>
           <h2 className="text-xl sm:text-2xl lg:text-3xl font-black text-slate-900 tracking-tight">
-            الأسئلة الأكثر شيوعاً
+            أسئلة شائعة
           </h2>
           <p className="text-gray-500 text-xs sm:text-sm mt-1">
             كل ما تود معرفته عن باقات الإنترنت، السرعات، التوصيل والضمان
@@ -65,7 +65,7 @@ export default function FaqSection() {
                 key={idx}
                 className={`rounded-2xl border transition-all duration-200 overflow-hidden ${
                   isOpen
-                    ? "border-slate-300 bg-slate-50/70 shadow-2xs"
+                    ? "border-[#40AFCD] bg-white shadow-2xs"
                     : "border-slate-200/90 bg-white hover:border-slate-300"
                 }`}
               >
@@ -81,7 +81,7 @@ export default function FaqSection() {
                   <div
                     className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center shrink-0 transition-transform duration-300 ${
                       isOpen
-                        ? "bg-slate-900 text-white rotate-180"
+                        ? "bg-[#086a80] text-white rotate-180"
                         : "bg-slate-100 text-slate-500 hover:bg-slate-200"
                     }`}
                   >

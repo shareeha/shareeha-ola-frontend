@@ -35,7 +35,7 @@ export default function TrustedBadge() {
             <span>الموقع:</span>{" "}
             <strong dir="ltr">https://alshariihaaloula.com</strong>
           </a>
-          <p className={styles.company}>مؤسسة الشريحه جوال</p>
+<p className={styles.company}>مؤسسة بنده للشرائح</p>
           <div className={styles.qrFrame}>
             <a href={VERIFY_URL} target="_blank" rel="noopener noreferrer" title="عرض تفاصيل التوثيق" className={styles.qr} style={{ display: "block" }}>
               <Image src="/trusted-store-qr.webp" alt="رمز QR لموقع المتجر" width={180} height={180} loading="eager" />

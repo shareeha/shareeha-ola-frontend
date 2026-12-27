@@ -27,12 +27,12 @@ export const viewport: Viewport = {
 export async function generateMetadata(): Promise<Metadata> {
   const c = await getCompany();
 
-  const siteName = c.nameAr || "الشريحه جوال";
+  const siteName = "بنده للشرايح";
   const titleDefault = `${siteName} | أفضل متجر لبيع شرائح الاتصال في السعودية`;
   const description =
     c.details ||
-    "الشريحه جوال - تسوق أفضل شرائح الاتصال وباقات الإنترنت من فيرجن وSTC وزين وموبايلي بأسعار مميزة. توصيل سريع لجميع مناطق المملكة العربية السعودية.";
-  const ogImage = `${SITE_URL}/logo.webp`;
+    "بنده للشرايح - تسوق أفضل شرائح الاتصال وباقات الإنترنت من فيرجن وSTC وزين وموبايلي بأسعار مميزة. توصيل سريع لجميع مناطق المملكة العربية السعودية.";
+  const ogImage = `${SITE_URL}/banda.svg`;
 
   return {
     metadataBase: new URL(SITE_URL),
@@ -42,7 +42,7 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     description,
     keywords: [
-      "الشريحه جوال",
+      "بنده للشرايح",
       "alshariha",
       "شريحه جوال",
       "بيع شرائح الاتصال",
@@ -107,8 +107,8 @@ export async function generateMetadata(): Promise<Metadata> {
       description,
       images: [
         {
-          url: `${SITE_URL}/logo.webp`,
-          secureUrl: `${SITE_URL}/logo.webp`,
+          url: `${SITE_URL}/banda.svg`,
+          secureUrl: `${SITE_URL}/banda.svg`,
           width: 512,
           height: 512,
           alt: siteName,

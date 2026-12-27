@@ -49,14 +49,14 @@ export default function ProductImages({ product, images: rawImages }: ProductIma
   };
 
   return (
-    <div className="flex flex-col gap-4 lg:sticky lg:top-24">
+    <div className="flex flex-col gap-3">
       
       {/* ── Main Showcase Stage - الصورة بعرض الكارد كلو ── */}
-      <div className="relative w-full aspect-[4/3] rounded-3xl bg-slate-50 border border-slate-200/90 shadow-sm overflow-hidden group select-none">
+      <div className="relative w-full aspect-square max-h-[70vh] rounded-xl bg-white py-2 overflow-hidden group select-none">
         
         {/* Floating Operator Badge (Top Right) */}
         {operator.logo || operator.name ? (
-          <div className="absolute top-3.5 right-3.5 z-20 flex items-center gap-1.5">
+          <div className="absolute top-2 left-2 z-20 flex items-center gap-1.5">
             <div className="flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-white/95 backdrop-blur-md border border-slate-200/80 shadow-xs">
               {operator.logo ? (
                 <div className="relative w-12 h-5 sm:w-14 sm:h-6 flex items-center justify-center">
@@ -69,7 +69,7 @@ export default function ProductImages({ product, images: rawImages }: ProductIma
                   />
                 </div>
               ) : (
-                <span className="text-xs font-black text-[#01226B]">
+                <span className="text-xs font-black text-[#1B2026]">
                   {operator.name}
                 </span>
               )}
@@ -79,9 +79,9 @@ export default function ProductImages({ product, images: rawImages }: ProductIma
 
         {/* Floating Discount Badge (Top Left) */}
         {hasDiscount && (
-          <div className="absolute top-3.5 left-3.5 z-20">
-            <span className="inline-flex items-center gap-1 text-xs sm:text-[13px] font-black px-2.5 py-1 rounded-full bg-rose-500 text-white shadow-xs tracking-wide">
-              <span>-{discountPct}%</span>
+          <div className="absolute top-2 right-2 z-20">
+            <span className="inline-flex items-center gap-1 text-xs sm:text-[13px] font-black px-2.5 py-1 rounded-full bg-[#338ca3] text-white shadow-xs tracking-wide">
+              <span>خصم {discountPct || "<1"}%</span>
             </span>
           </div>
         )}
@@ -90,20 +90,20 @@ export default function ProductImages({ product, images: rawImages }: ProductIma
         <div className="absolute bottom-3.5 right-3.5 left-3.5 z-20 flex items-center justify-between pointer-events-none">
           {product.inStock !== false ? (
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/95 backdrop-blur-md text-emerald-700 text-[11px] font-bold border border-emerald-200/80 shadow-xs">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="w-2 h-2 rounded-full bg-emerald-500" />
               <span>متوفر في المخزون</span>
             </div>
           ) : (
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/95 backdrop-blur-md text-rose-700 text-[11px] font-bold border border-rose-200/80 shadow-xs">
               <span className="w-2 h-2 rounded-full bg-rose-500" />
-              <span>نفذت الكمية</span>
+              <span>نفدت الكمية</span>
             </div>
           )}
 
           {/* Lightbox Trigger */}
           <button
             onClick={() => setIsZoomOpen(true)}
-            className="pointer-events-auto p-2 rounded-xl bg-white/95 backdrop-blur-md text-slate-700 hover:text-[#01226B] hover:bg-white border border-slate-200/80 shadow-xs transition-all cursor-pointer"
+            className="pointer-events-auto p-2 rounded-xl bg-white/95 backdrop-blur-md text-slate-700 hover:text-[#1B2026] hover:bg-white border border-slate-200/80 shadow-xs transition-all cursor-pointer"
             title="تكبير الصورة"
           >
             <Maximize2 className="w-4 h-4" />
@@ -139,7 +139,7 @@ export default function ProductImages({ product, images: rawImages }: ProductIma
                   src={currentImg}
                   alt={product.name}
                   fill
-                  className="object-cover w-full h-full transform group-hover:scale-105 transition-transform duration-500 ease-out pointer-events-none select-none"
+                  className="object-contain w-full h-full transition-transform duration-500 ease-out pointer-events-none select-none"
                   priority
                   sizes="(max-width: 1024px) 100vw, 550px"
                   draggable={false}
@@ -202,7 +202,7 @@ export default function ProductImages({ product, images: rawImages }: ProductIma
               onClick={() => setSelected(idx)}
               className={`relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-slate-50 border transition-all overflow-hidden shrink-0 cursor-pointer ${
                 selected === idx
-                  ? "border-[#02B9FA] ring-2 ring-[#02B9FA]/30 shadow-xs scale-[1.02]"
+                  ? "border-[#10ACD2] ring-2 ring-[#10ACD2]/30 shadow-xs scale-[1.02]"
                   : "border-slate-200/80 opacity-70 hover:opacity-100 hover:border-slate-300"
               }`}
             >
@@ -221,10 +221,10 @@ export default function ProductImages({ product, images: rawImages }: ProductIma
       {/* ── Trust & Delivery Highlights Under Image (بدون أي تفعيل أو قسط) ── */}
       <div className="grid grid-cols-3 gap-2 p-3 sm:p-3.5 rounded-2xl bg-slate-50/80 border border-slate-200/80 text-center">
         <div className="flex flex-col items-center gap-1">
-          <div className="w-8 h-8 rounded-xl bg-sky-50 text-[#02B9FA] flex items-center justify-center">
+          <div className="w-8 h-8 rounded-xl bg-sky-50 text-[#10ACD2] flex items-center justify-center">
             <ShieldCheck className="w-4 h-4" />
           </div>
-          <span className="text-[11px] font-bold text-[#01226B]">ضمان معتمد</span>
+          <span className="text-[11px] font-bold text-[#1B2026]">ضمان معتمد</span>
           <span className="text-[9.5px] text-slate-500 font-medium leading-none">طوال فترة الاشتراك</span>
         </div>
 
@@ -232,15 +232,15 @@ export default function ProductImages({ product, images: rawImages }: ProductIma
           <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-500 flex items-center justify-center">
             <Truck className="w-4 h-4" />
           </div>
-          <span className="text-[11px] font-bold text-[#01226B]">توصيل سريع</span>
+          <span className="text-[11px] font-bold text-[#1B2026]">توصيل سريع</span>
           <span className="text-[9.5px] text-slate-500 font-medium leading-none">لكافة مدن المملكة</span>
         </div>
 
         <div className="flex flex-col items-center gap-1">
-          <div className="w-8 h-8 rounded-xl bg-purple-50 text-[#4f2892] flex items-center justify-center">
+          <div className="w-8 h-8 rounded-xl bg-purple-50 text-[#08758c] flex items-center justify-center">
             <Lock className="w-4 h-4" />
           </div>
-          <span className="text-[11px] font-bold text-[#01226B]">دفع آمن</span>
+          <span className="text-[11px] font-bold text-[#1B2026]">دفع آمن</span>
           <span className="text-[9.5px] text-slate-500 font-medium leading-none">مشفر بالكامل 100%</span>
         </div>
       </div>
@@ -300,3 +300,4 @@ export default function ProductImages({ product, images: rawImages }: ProductIma
     </div>
   );
 }
+

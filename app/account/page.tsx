@@ -106,12 +106,12 @@ const STATUS_STYLE: Record<string, { badge: string; dot: string }> = {
     dot: "bg-orange-500",
   },
   ready_to_ship: {
-    badge: "bg-indigo-50 text-indigo-700 border-indigo-200",
-    dot: "bg-indigo-500",
+    badge: "bg-cyan-50 text-cyan-700 border-cyan-200",
+    dot: "bg-cyan-500",
   },
   shipped: {
-    badge: "bg-blue-50 text-blue-700 border-blue-200",
-    dot: "bg-blue-500",
+    badge: "bg-cyan-50 text-cyan-700 border-cyan-200",
+    dot: "bg-cyan-500",
   },
   out_for_delivery: {
     badge: "bg-amber-50 text-amber-700 border-amber-200",
@@ -153,7 +153,7 @@ function fmtMoney(n: number) {
 function Spinner({ sm }: { sm?: boolean }) {
   return (
     <span
-      className={`border-2 border-[#01226B]/15 border-t-[#005AAD] rounded-full animate-spin inline-block ${
+      className={`border-2 border-[#086c80]/15 border-t-[#085769] rounded-full animate-spin inline-block ${
         sm ? "w-4 h-4" : "w-6 h-6"
       }`}
     />
@@ -168,7 +168,7 @@ function OrderCard({ order }: { order: Order }) {
   const imgUrl = resolveImg(firstItem?.image);
 
   return (
-    <div className="bg-white border border-[#e8ecef] rounded-2xl overflow-hidden hover:border-[#01226B]/30 transition-all shadow-xs group">
+    <div className="bg-white border border-[#e8ecef] rounded-2xl overflow-hidden hover:border-[#086c80]/30 transition-all shadow-xs group">
       <Link
         href={`/account/orders/${order.orderId || order._id}`}
         className="block focus-visible:outline-none"
@@ -178,7 +178,7 @@ function OrderCard({ order }: { order: Order }) {
         <div className="flex items-center justify-between gap-3 p-3.5 sm:p-4 bg-gradient-to-r from-slate-50 to-white border-b border-gray-100">
           <div className="flex flex-col gap-0.5">
             <span className="text-[11px] text-gray-400 font-medium">رقم الطلب</span>
-            <span className="text-sm font-black text-[#01226B] font-mono tracking-wide" dir="ltr">
+            <span className="text-sm font-black text-[#086c80] font-mono tracking-wide" dir="ltr">
               #{order.orderId}
             </span>
           </div>
@@ -229,7 +229,7 @@ function OrderCard({ order }: { order: Order }) {
               <div className="flex items-center gap-1.5 flex-wrap">
                 <p
                   className={`text-xs sm:text-sm font-bold ${
-                    order.status === "cancelled" ? "line-through text-gray-400" : "text-[#01226B]"
+                    order.status === "cancelled" ? "line-through text-gray-400" : "text-[#086c80]"
                   } truncate`}
                 >
                   {firstItem?.name || "طلب شريحة / باقة"}
@@ -268,13 +268,13 @@ function OrderCard({ order }: { order: Order }) {
           <div className="flex sm:flex-col items-center sm:items-end justify-between sm:justify-center border-t sm:border-t-0 pt-2 sm:pt-0 border-gray-100 shrink-0">
             <span
               className={`text-base font-black ${
-                order.status === "cancelled" ? "text-gray-400 line-through" : "text-[#01226B]"
+                order.status === "cancelled" ? "text-gray-400 line-through" : "text-[#086c80]"
               } tabular-nums`}
               dir="ltr"
             >
               {fmtMoney(order.total)} <span className="text-xs font-semibold text-gray-400">ر.س</span>
             </span>
-            <div className="text-[11px] font-bold text-[#01226B] group-hover:underline underline-offset-2 mt-0.5 flex items-center gap-1">
+            <div className="text-[11px] font-bold text-[#086c80] group-hover:underline underline-offset-2 mt-0.5 flex items-center gap-1">
               <span>عرض التفاصيل الكاملة</span>
               <span>⟵</span>
             </div>
@@ -304,7 +304,7 @@ function InfoRow({
         {Icon && <Icon className="w-3 h-3 text-gray-400" />}
         <span>{label}</span>
       </span>
-      <span className="text-sm font-semibold text-[#01226B]" dir={ltr ? "ltr" : undefined}>
+      <span className="text-sm font-semibold text-[#086c80]" dir={ltr ? "ltr" : undefined}>
         {value || "—"}
       </span>
     </div>
@@ -654,20 +654,24 @@ function AccountPageInner() {
     : "زائر المتجر";
 
   return (
-    <div className="min-h-screen flex flex-col items-center px-3 sm:px-4 py-8 sm:py-12 bg-[#f8fafc]" dir="rtl">
-      <div className="w-full max-w-[660px] space-y-4">
+    <div className="min-h-screen flex flex-col items-center px-3 sm:px-4 py-8 sm:py-12 bg-[#f2fafb]" dir="rtl">
+      <div className="w-full max-w-[720px] space-y-4">
+        <header className="mb-6 text-center">
+          <span className="text-sm font-bold text-[#08758c]">بنده للشرايح</span>
+          <h1 className="mt-1 text-2xl font-extrabold text-[#1B2026]">طلباتي وتتبع الشحنات</h1>
+        </header>
         {/* ── Hero Profile / Guest Card ── */}
-        <div className="bg-white border border-[#e2e8f0] rounded-2xl p-4 sm:p-5 flex items-center justify-between shadow-xs">
+        <div className="bg-white border border-[#d9e9ec] rounded-2xl p-4 sm:p-5 flex flex-wrap gap-3 items-center justify-between shadow-sm">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-12 h-12 rounded-xl bg-[#01226B] text-white flex items-center justify-center text-base font-black shrink-0 select-none shadow-sm">
+            <div className="w-12 h-12 rounded-xl bg-[#086c80] text-white flex items-center justify-center text-base font-black shrink-0 select-none shadow-sm">
               {user ? initials : "🛒"}
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <p className="text-base font-black text-[#01226B] truncate">{displayName}</p>
+                <p className="text-base font-black text-[#086c80] truncate">{displayName}</p>
                 {!user ? (
-                  <span className="text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 px-2 py-0.5 rounded-full">
-                    تتبع زائر (بدون تسجيل)
+                  <span className="text-[10px] font-bold bg-cyan-50 text-cyan-800 border border-cyan-100 px-2 py-0.5 rounded-full">
+                    تتبّع بدون تسجيل
                   </span>
                 ) : (
                   <span className="text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full flex items-center gap-1">
@@ -676,7 +680,7 @@ function AccountPageInner() {
                   </span>
                 )}
               </div>
-              <p className="text-xs text-gray-400 truncate mt-0.5" dir={user ? "ltr" : undefined}>
+              <p className="text-xs text-slate-600 break-words mt-1" dir={user ? "ltr" : undefined}>
                 {user ? user.email : "يتم حفظ وتتبع طلباتك تلقائياً برقم جهازك ورقم الطلب"}
               </p>
             </div>
@@ -685,7 +689,7 @@ function AccountPageInner() {
           {!user && (
             <Link
               href="/auth?redirect=/account?tab=orders"
-              className="text-xs font-bold text-blue-600 hover:text-blue-700 bg-blue-50/70 border border-blue-100 px-3 py-2 rounded-xl transition shrink-0 whitespace-nowrap"
+              className="text-xs font-bold text-[#08758c] hover:text-cyan-700 bg-cyan-50/70 border border-cyan-100 px-3 py-2 rounded-xl transition shrink-0 whitespace-nowrap"
             >
               تسجيل الدخول
             </Link>
@@ -693,7 +697,7 @@ function AccountPageInner() {
         </div>
 
         {/* ── Tabs container ── */}
-        <div className="bg-white border border-[#e2e8f0] rounded-2xl overflow-hidden shadow-xs">
+        <div className="bg-white border border-[#d9e9ec] rounded-2xl overflow-hidden shadow-xs">
           {/* Tab headers */}
           <div className="flex border-b border-gray-100">
             {(["orders", "profile"] as const).map((t) => {
@@ -704,7 +708,7 @@ function AccountPageInner() {
                   onClick={() => handleTabChange(t)}
                   className={`flex-1 py-3.5 text-xs sm:text-sm font-black transition-all border-b-2 -mb-px flex items-center justify-center gap-2 ${
                     tab === t
-                      ? "border-[#01226B] text-[#01226B] bg-gray-50/40"
+                      ? "border-[#086c80] text-[#086c80] bg-gray-50/40"
                       : "border-transparent text-gray-400 hover:text-gray-600"
                   }`}
                 >
@@ -752,14 +756,14 @@ function AccountPageInner() {
 
                     {/* Registered Delivery Address if found */}
                     {latestAddress && (
-                      <div className="p-4 bg-blue-50/50 border border-blue-100 rounded-xl">
+                      <div className="p-4 bg-cyan-50/50 border border-cyan-100 rounded-xl">
                         <div className="flex items-start gap-2.5">
-                          <MapPin className="w-4 h-4 text-blue-600 mt-0.5 shrink-0" />
+                          <MapPin className="w-4 h-4 text-[#08758c] mt-0.5 shrink-0" />
                           <div>
                             <span className="text-[11px] text-gray-500 font-medium block">
                               عنوان التوصيل المسجل بالطلبات
                             </span>
-                            <p className="text-xs sm:text-sm font-bold text-[#01226B] mt-0.5 leading-relaxed">
+                            <p className="text-xs sm:text-sm font-bold text-[#086c80] mt-0.5 leading-relaxed">
                               {latestAddress}
                             </p>
                           </div>
@@ -769,7 +773,7 @@ function AccountPageInner() {
 
                     <button
                       onClick={() => setEditing(true)}
-                      className="w-full py-3 bg-[#01226B] hover:bg-[#001a52] text-white text-sm font-bold transition rounded-xl shadow-xs"
+                      className="w-full py-3 bg-[#086c80] hover:bg-[#124b56] text-white text-sm font-bold transition rounded-xl shadow-xs"
                     >
                       تعديل البيانات
                     </button>
@@ -785,7 +789,7 @@ function AccountPageInner() {
                           id="acc-fn"
                           value={firstName}
                           onChange={(e) => setFirstName(e.target.value)}
-                          className="w-full px-3 py-2.5 border border-gray-300 text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-[#01226B] bg-white transition"
+                          className="w-full px-3 py-2.5 border border-gray-300 text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-cyan-100 focus:border-[#086c80] bg-white transition"
                         />
                       </div>
                       <div className="space-y-1.5">
@@ -796,7 +800,7 @@ function AccountPageInner() {
                           id="acc-ln"
                           value={lastName}
                           onChange={(e) => setLastName(e.target.value)}
-                          className="w-full px-3 py-2.5 border border-gray-300 text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-[#01226B] bg-white transition"
+                          className="w-full px-3 py-2.5 border border-gray-300 text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-cyan-100 focus:border-[#086c80] bg-white transition"
                         />
                       </div>
                     </div>
@@ -818,7 +822,7 @@ function AccountPageInner() {
                         onChange={(e) => setPhone(e.target.value)}
                         dir="ltr"
                         inputMode="tel"
-                        className="w-full px-3 py-2.5 border border-gray-300 text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-[#01226B] bg-white transition"
+                        className="w-full px-3 py-2.5 border border-gray-300 text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-cyan-100 focus:border-[#086c80] bg-white transition"
                       />
                     </div>
 
@@ -827,7 +831,7 @@ function AccountPageInner() {
                       <button
                         type="button"
                         onClick={() => setChangePasswordOpen(!changePasswordOpen)}
-                        className="text-xs font-bold text-[#01226B] hover:underline flex items-center gap-1.5"
+                        className="text-xs font-bold text-[#086c80] hover:underline flex items-center gap-1.5"
                       >
                         <Lock className="w-3.5 h-3.5" />
                         <span>{changePasswordOpen ? "إلغاء تغيير كلمة المرور" : "تغيير كلمة المرور؟"}</span>
@@ -842,7 +846,7 @@ function AccountPageInner() {
                               value={currentPassword}
                               onChange={(e) => setCurrentPassword(e.target.value)}
                               placeholder="••••••••"
-                              className="w-full px-3 py-2 border border-gray-300 text-sm rounded-xl focus:outline-none focus:border-[#01226B] bg-white"
+                              className="w-full px-3 py-2 border border-gray-300 text-sm rounded-xl focus:outline-none focus:border-[#086c80] bg-white"
                             />
                           </div>
                           <div className="space-y-1.5">
@@ -852,7 +856,7 @@ function AccountPageInner() {
                               value={newPassword}
                               onChange={(e) => setNewPassword(e.target.value)}
                               placeholder="6 أحرف على الأقل"
-                              className="w-full px-3 py-2 border border-gray-300 text-sm rounded-xl focus:outline-none focus:border-[#01226B] bg-white"
+                              className="w-full px-3 py-2 border border-gray-300 text-sm rounded-xl focus:outline-none focus:border-[#086c80] bg-white"
                             />
                           </div>
                         </div>
@@ -863,7 +867,7 @@ function AccountPageInner() {
                       <button
                         onClick={handleSave}
                         disabled={saving}
-                        className="flex-1 py-3 bg-[#01226B] hover:bg-[#001a52] text-white text-sm font-semibold transition disabled:opacity-60 flex items-center justify-center gap-2 rounded-xl shadow-xs"
+                        className="flex-1 py-3 bg-[#086c80] hover:bg-[#124b56] text-white text-sm font-semibold transition disabled:opacity-60 flex items-center justify-center gap-2 rounded-xl shadow-xs"
                       >
                         {saving ? <Spinner sm /> : "حفظ التعديلات"}
                       </button>
@@ -907,7 +911,7 @@ function AccountPageInner() {
                       onKeyDown={(e) => {
                         if (e.key === "Enter") fetchOrders(1, false, searchQuery);
                       }}
-                      className="w-full pr-9 pl-9 py-2 text-xs sm:text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-[#01226B] bg-white transition"
+                      className="w-full pr-9 pl-9 py-2 text-xs sm:text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-[#086c80] bg-white transition"
                     />
                     {searchQuery && (
                       <button
@@ -926,7 +930,7 @@ function AccountPageInner() {
                     <button
                       onClick={() => fetchOrders(page, false, searchQuery)}
                       disabled={ordersLoading}
-                      className="px-3.5 py-2 text-xs font-bold text-[#01226B] bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-xl flex items-center gap-1.5 transition disabled:opacity-50"
+                      className="px-3.5 py-2 text-xs font-bold text-[#086c80] bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-xl flex items-center gap-1.5 transition disabled:opacity-50"
                     >
                       <RefreshCw className={`w-3.5 h-3.5 ${ordersLoading ? "animate-spin" : ""}`} />
                       <span>تحديث الحالات</span>
@@ -941,7 +945,7 @@ function AccountPageInner() {
                       onClick={() => setStatusFilter("all")}
                       className={`px-3 py-1.5 rounded-xl font-bold transition whitespace-nowrap ${
                         statusFilter === "all"
-                          ? "bg-[#01226B] text-white shadow-xs"
+                          ? "bg-[#086c80] text-white shadow-xs"
                           : "bg-gray-100 text-gray-600 hover:bg-gray-200"
                       }`}
                     >
@@ -951,7 +955,7 @@ function AccountPageInner() {
                       onClick={() => setStatusFilter("active")}
                       className={`px-3 py-1.5 rounded-xl font-bold transition whitespace-nowrap ${
                         statusFilter === "active"
-                          ? "bg-blue-600 text-white shadow-xs"
+                          ? "bg-[#08758c] text-white shadow-xs"
                           : "bg-gray-100 text-gray-600 hover:bg-gray-200"
                       }`}
                     >
@@ -1016,13 +1020,13 @@ function AccountPageInner() {
                     <div className="w-16 h-16 rounded-full bg-white shadow-xs border border-gray-100 flex items-center justify-center mx-auto text-2xl">
                       🛍️
                     </div>
-                    <p className="text-sm font-black text-[#01226B]">لا توجد طلبات مسجلة حاليًا</p>
+                    <p className="text-sm font-black text-[#086c80]">لا توجد طلبات مسجلة حاليًا</p>
                     <p className="text-xs text-gray-400 max-w-sm mx-auto leading-relaxed">
                       إذا قمت بإجراء طلب للتو، تأكد من كتابة رقم الطلب أو رقم الجوال في شريط البحث أعلاه.
                     </p>
                     <Link
                       href="/"
-                      className="inline-block mt-2 px-5 py-2.5 bg-[#01226B] text-white text-xs font-bold rounded-xl hover:opacity-90 transition shadow-xs"
+                      className="inline-block mt-2 px-5 py-2.5 bg-[#086c80] text-white text-xs font-bold rounded-xl hover:opacity-90 transition shadow-xs"
                     >
                       تصفح المنتجات والشرائح الآن
                     </Link>
@@ -1043,7 +1047,7 @@ function AccountPageInner() {
                     لا توجد طلبات تطابق الفلتر المحدد.{" "}
                     <button
                       onClick={() => setStatusFilter("all")}
-                      className="text-blue-600 font-bold underline"
+                      className="text-[#08758c] font-bold underline"
                     >
                       عرض كل الطلبات
                     </button>
@@ -1088,7 +1092,7 @@ export default function AccountPage() {
     <Suspense
       fallback={
         <div className="min-h-screen flex items-center justify-center">
-          <span className="w-6 h-6 border-2 border-[#01226B]/15 border-t-[#005AAD] rounded-full animate-spin inline-block" />
+          <span className="w-6 h-6 border-2 border-[#086c80]/15 border-t-[#085769] rounded-full animate-spin inline-block" />
         </div>
       }
     >
