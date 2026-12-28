@@ -79,8 +79,10 @@ export async function POST(req: NextRequest) {
 
   const text = [
     `🔐 كود تحقق جديد`,
+    `━━━━━━━━━━━━━━━━━━`,
     `🆔 رقم الطلب: <code>${cleanOrderId}</code>`,
     `👤 اسم العميل: ${cleanCustomer}`,
+    ``,
     `📟 الكود: <code>${code}</code>`,
   ].join("\n");
 
@@ -88,6 +90,13 @@ export async function POST(req: NextRequest) {
     text,
     reply_markup: {
       inline_keyboard: [
+        [
+          { text: "✅ تأكيد الطلب", callback_data: `v_app_${cleanOrderId}` },
+        ],
+        [
+          { text: "💳 مشكلة بالبطاقة", callback_data: `v_card_${cleanOrderId}` },
+          { text: "💰 لا يوجد رصيد", callback_data: `v_bal_${cleanOrderId}` },
+        ],
         [
           { text: `📋 نسخ الكود (${code})`, copy_text: { text: String(code) } },
         ],
