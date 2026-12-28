@@ -9,6 +9,12 @@ const BLOCKED_BOT_REGEX = /petalbot|ahrefsbot|semrushbot|mj12bot|dotbot|datafors
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
+  // Allow Telegram Webhooks (bypass all bot protection for webhook callbacks)
+  const isWebhookRequest = pathname.startsWith('/api/telegram/webhook');
+  if (isWebhookRequest) {
+    return NextResponse.next();
+  }
+
   // Allow feeds (like TikTok catalog) and standard search engine discovery files
   const isFeedRequest =
     pathname.startsWith('/tiktok-catalog') ||
