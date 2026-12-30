@@ -2,9 +2,9 @@
 
 export async function POST(req: NextRequest) {
   const body = await req.json();
-  const backendUrl = process.env.BACKEND_URL || "https://alshareehaa-backend.vercel.app";
+  const backendUrl = (process.env.BACKEND_URL?.trim() || "https://shareha-ola-backend-rust.vercel.app").replace(/\/+$/, "");
 
-  const frontendUrl = (process.env.FRONTEND_URL || process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").split(",")[0].trim();
+  const frontendUrl = req.nextUrl.origin;
 
   let res: Response;
   try {
