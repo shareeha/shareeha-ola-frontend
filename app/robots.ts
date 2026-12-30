@@ -26,6 +26,12 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "Bytespider",
         allow: [
+          "/$",
+          "/?",
+          "/all-products",
+          "/routers",
+          "/sim-cards",
+          "/search",
           "/tiktok-catalog.xml",
           "/api/catalog/tiktok",
           "/api/feeds/tiktok-catalog",

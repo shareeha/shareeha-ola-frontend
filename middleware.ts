@@ -1,10 +1,10 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
-// Block known aggressive scrapers and automated scraping tools
-// Note: HeadlessChrome and TikTok/ByteDance GET/HEAD requests are allowed so
-// TikTok Pixel / Events Manager, Google Tag Assistant, and Lighthouse can verify the site.
-const BLOCKED_BOT_REGEX = /petalbot|ahrefsbot|semrushbot|mj12bot|dotbot|dataforseobot|baiduspider|yandexbot|sogou|zoominfo|seekport|python-requests|aiohttp|scrapy|urllib|curl|wget|httpclient|phantomjs|puppeteer|playwright|selenium|beautifulsoup|httrack/i;
+// Generic HTTP clients and browser automation also power ad diagnostics.
+const BLOCKED_BOT_REGEX = /petalbot|ahrefsbot|semrushbot|mj12bot|dotbot|dataforseobot|baiduspider|yandexbot|sogou|zoominfo|seekport|scrapy|beautifulsoup|httrack/i;
+const AUTOMATION_REGEX = /python-requests|aiohttp|urllib|curl|wget|httpclient|phantomjs|puppeteer|playwright|selenium/i;
+const PUBLIC_AD_PAGE = /^\/(?:all-products|routers|sim-cards|search|product\/[^/]+)?$/;
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -26,7 +26,10 @@ export function middleware(request: NextRequest) {
   const userAgent = request.headers.get('user-agent') || '';
   const isTikTokVerifier = /bytespider|tiktok|bytedance/i.test(userAgent) &&
     (request.method === 'GET' || request.method === 'HEAD');
-  if (!isFeedRequest && !isTikTokVerifier && BLOCKED_BOT_REGEX.test(userAgent)) {
+  const publicRead = (request.method === 'GET' || request.method === 'HEAD') &&
+    PUBLIC_AD_PAGE.test(pathname);
+  if (!isFeedRequest && !isTikTokVerifier &&
+      (BLOCKED_BOT_REGEX.test(userAgent) || (!publicRead && AUTOMATION_REGEX.test(userAgent)))) {
     return new NextResponse(null, { status: 403 });
   }
 
