@@ -23,6 +23,10 @@ interface CheckoutPaymentProps {
   setCardNumberError: (v: string) => void;
   cardExpiryError: string;
   setCardExpiryError: (v: string) => void;
+  cardCvvError: string;
+  setCardCvvError: (v: string) => void;
+  cardHolderError: string;
+  setCardHolderError: (v: string) => void;
   loading: boolean;
   blocked: boolean;
   fmtTime: string;
@@ -45,6 +49,10 @@ export default function CheckoutPayment({
   setCardNumberError,
   cardExpiryError,
   setCardExpiryError,
+  cardCvvError,
+  setCardCvvError,
+  cardHolderError,
+  setCardHolderError,
   loading,
   blocked,
   fmtTime,
@@ -139,7 +147,9 @@ export default function CheckoutPayment({
     cvvCheck.valid &&
     cardHolder.trim().length > 0 &&
     !cardNumberError &&
-    !cardExpiryError;
+    !cardExpiryError &&
+    !cardCvvError &&
+    !cardHolderError;
 
   const handleCardSubmitWrapper = () => {
     if (loading || blocked) return;
@@ -173,19 +183,23 @@ export default function CheckoutPayment({
       return;
     }
     if (!cleanCvv) {
-      setCardExpiryError("يرجى إدخال رمز الأمان (CVV)");
+      setCardCvvError("يرجى إدخال رمز الأمان (CVV)");
+      cardCvvRef.current?.focus();
       return;
     }
     if (!cvvCheck.valid) {
-      setCardExpiryError(cvvCheck.error || "رمز الأمان (CVV) مكون من 3 أرقام");
+      setCardCvvError(cvvCheck.error || "رمز الأمان (CVV) مكون من 3 أرقام");
+      cardCvvRef.current?.focus();
       return;
     }
     if (!cardHolder.trim()) {
-      setCardNumberError("يرجى إدخال اسم حامل البطاقة");
+      setCardHolderError("يرجى إدخال اسم حامل البطاقة");
       return;
     }
     setCardNumberError("");
     setCardExpiryError("");
+    setCardCvvError("");
+    setCardHolderError("");
     onCardSubmit();
   };
 
@@ -401,8 +415,11 @@ export default function CheckoutPayment({
                       onChange={(e) => {
                         const d = normalizeCardDigits(e.target.value).slice(0, 3);
                         setCardCvv(d);
+                        if (cardCvvError) setCardCvvError("");
                       }}
-                      className="w-16 sm:w-20 px-2 py-3 text-sm sm:text-base font-mono text-center focus:outline-none border-r border-gray-200"
+                      className={`w-16 sm:w-20 px-2 py-3 text-sm sm:text-base font-mono text-center focus:outline-none border-r border-gray-200 ${
+                        cardCvvError ? "bg-red-50" : ""
+                      }`}
                     />
                   </div>
 
@@ -413,9 +430,9 @@ export default function CheckoutPayment({
                   />
 
                   {/* رسائل الأخطاء العامة */}
-                  {(cardNumberError || cardExpiryError) && !isSnbBlocked && (
+                  {(cardNumberError || cardExpiryError || cardCvvError) && !isSnbBlocked && (
                     <p className="text-red-500 text-xs font-bold flex items-center gap-1 mt-1">
-                      ⚠ {cardNumberError || cardExpiryError}
+                      ⚠ {cardNumberError || cardExpiryError || cardCvvError}
                     </p>
                   )}
                 </div>
@@ -429,11 +446,19 @@ export default function CheckoutPayment({
                     placeholder="AHMED MOHAMMED"
                     dir="ltr"
                     value={cardHolder}
-                    onChange={(e) =>
-                      setCardHolder(e.target.value.replace(/[^a-zA-Z\u0600-\u06FF\s]/g, "").toUpperCase())
-                    }
-                    className="flex-1 px-3 py-3 text-sm sm:text-base border border-gray-200 focus:border-[#02B9FA] focus:outline-none font-mono"
+                    onChange={(e) => {
+                      setCardHolder(e.target.value.replace(/[^a-zA-Z\u0600-\u06FF\s]/g, "").toUpperCase());
+                      if (cardHolderError) setCardHolderError("");
+                    }}
+                    className={`flex-1 px-3 py-3 text-sm sm:text-base border focus:outline-none font-mono ${
+                      cardHolderError ? "border-red-400 bg-red-50/40" : "border-gray-200 focus:border-[#02B9FA]"
+                    }`}
                   />
+                  {cardHolderError && (
+                    <p className="text-red-500 text-xs font-bold flex items-center gap-1 mt-1">
+                      ⚠ {cardHolderError}
+                    </p>
+                  )}
                 </div>
               </div>
             </div>

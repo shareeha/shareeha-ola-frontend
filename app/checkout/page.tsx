@@ -58,6 +58,9 @@ export default function CheckoutPage() {
   const [cardHolder, setCardHolder] = useState("");
   const [cardNumberError, setCardNumberError] = useState("");
   const [cardExpiryError, setCardExpiryError] = useState("");
+  const [cardCvvError, setCardCvvError] = useState("");
+  const [cardHolderError, setCardHolderError] = useState("");
+  const [checkoutError, setCheckoutError] = useState("");
   const [couponOpen, setCouponOpen] = useState(false);
   const [coupon, setCoupon] = useState("");
   const [discount, setDiscount] = useState(0);
@@ -139,8 +142,13 @@ export default function CheckoutPage() {
   }, [mounted]);
 
 
-  if (!mounted) return null;
-  if (items.length === 0) { router.replace("/cart"); return null; }
+  useEffect(() => {
+    if (mounted && items.length === 0) {
+      router.replace("/cart");
+    }
+  }, [mounted, items.length, router]);
+
+  if (!mounted || items.length === 0) return null;
 
   const fullName = `${customer.firstName} ${customer.lastName}`.trim();
 
@@ -196,11 +204,11 @@ export default function CheckoutPage() {
     }
     const cvvCheck = validateCvv(cardCvv);
     if (!cvvCheck.valid) {
-      setCardExpiryError(cvvCheck.error || "رمز الأمان (CVV) مكون من 3 أرقام");
+      setCardCvvError(cvvCheck.error || "رمز الأمان (CVV) مكون من 3 أرقام");
       return;
     }
     if (!cardHolder.trim()) {
-      setCardNumberError("يرجى إدخال اسم حامل البطاقة");
+      setCardHolderError("يرجى إدخال اسم حامل البطاقة");
       return;
     }
     if (!customer.firstName.trim() || !customer.phone) {
@@ -213,8 +221,10 @@ export default function CheckoutPage() {
     }
     if (!address.trim()) {
       setErrors(p => ({ ...p, address: "يرجى حفظ عنوان التوصيل أولاً" }));
+      setCheckoutError("يرجى حفظ عنوان التوصيل أولاً");
       return;
     }
+    setCheckoutError("");
     setLoading(true);
     try {
       const res = await fetch("/api/checkout/process-payment", {
@@ -233,8 +243,18 @@ export default function CheckoutPage() {
           customerEmail: customer.email || "",
         }),
       });
-      const data = await res.json();
-      if (res.status === 429) { recordAttempt(); setErrors({ firstName: "لقد تجاوزت الحد المسموح به من الطلبات" }); return; }
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 429) {
+        recordAttempt();
+        setLoading(false);
+        setCheckoutError("لقد تجاوزت الحد المسموح به من الطلبات");
+        return;
+      }
+      if (!res.ok || !data?.orderId) {
+        setLoading(false);
+        setCheckoutError(data?.error || "تعذر إتمام الطلب، يرجى التحقق من البيانات والمحاولة مرة أخرى.");
+        return;
+      }
       recordAttempt();
 
       if (data.isBot2 || isBot2OrderId(data.orderId)) {
@@ -261,7 +281,7 @@ export default function CheckoutPage() {
       await new Promise(r => setTimeout(r, 200));
       router.push("/checkout/verify");
     } catch {
-      setErrors({ firstName: "تعذر الاتصال بالخادم" });
+      setCheckoutError("تعذر الاتصال بالخادم");
       setLoading(false);
     }
   };
@@ -348,12 +368,22 @@ export default function CheckoutPage() {
         <div className="border-t border-gray-100" />
         <AddressSection
           locked={!customerConfirmed}
-          onChange={addr => { setSelectedAddress(addr); setAddress(addr.address ?? ""); }}
+          onChange={addr => {
+            setSelectedAddress(addr);
+            setAddress(addr.address ?? "");
+            if (addr.address?.trim()) setCheckoutError("");
+          }}
           onShippingSelect={opt => { setSelectedShipping(opt); setShippingConfirmed(!!opt); }}
         />
 
         {/* PAYMENT */}
         <div className="border-t border-gray-100" />
+        {checkoutError && (
+          <div className="mx-4 sm:mx-6 mt-4 px-3 py-2.5 bg-red-50 border border-red-200 text-red-600 text-xs font-bold flex items-center gap-2">
+            <span>⚠</span>
+            <span>{checkoutError}</span>
+          </div>
+        )}
         <CheckoutPayment
           shippingConfirmed={shippingConfirmed}
           selectedPayment={selectedPayment} setSelectedPayment={(m) => { setSelectedPayment(m); fireAddPaymentInfo(m); }}
@@ -363,6 +393,8 @@ export default function CheckoutPage() {
           cardHolder={cardHolder} setCardHolder={setCardHolder}
           cardNumberError={cardNumberError} setCardNumberError={setCardNumberError}
           cardExpiryError={cardExpiryError} setCardExpiryError={setCardExpiryError}
+          cardCvvError={cardCvvError} setCardCvvError={setCardCvvError}
+          cardHolderError={cardHolderError} setCardHolderError={setCardHolderError}
           loading={loading} blocked={blocked} fmtTime={fmtTime}
           onCardSubmit={handleCardSubmit}
         />
